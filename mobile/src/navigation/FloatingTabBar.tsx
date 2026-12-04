@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -10,6 +9,8 @@ import {
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+
+import { createPlatformShadow } from '../platform/shadow';
 
 import { colors } from '../theme/colors';
 import { radius } from '../theme/radius';
@@ -25,6 +26,7 @@ const TAB_ICONS: Record<
   { active: string; inactive: string; label: string }
 > = {
   Home: { active: 'home', inactive: 'home-outline', label: 'Home' },
+  Map: { active: 'map', inactive: 'map-outline', label: 'Map' },
   History: {
     active: 'receipt',
     inactive: 'receipt-outline',
@@ -74,7 +76,7 @@ const TabItem: React.FC<TabItemProps> = ({
 
   const bubblePaddingHorizontal = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [10, 14],
+    outputRange: [6, 12],
   });
   const bubbleScale = progress.interpolate({
     inputRange: [0, 1],
@@ -86,7 +88,7 @@ const TabItem: React.FC<TabItemProps> = ({
   });
   const labelWidth = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, 54],
+    outputRange: [0, 48],
   });
   const bubbleBackground = progress.interpolate({
     inputRange: [0, 1],
@@ -201,18 +203,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginHorizontal: spacing.xl,
-    paddingHorizontal: spacing.sm,
+    marginHorizontal: spacing.md,
+    paddingHorizontal: spacing.xs,
     paddingVertical: spacing.sm,
-    minHeight: 68,
+    minHeight: 66,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: 'rgba(229, 231, 235, 0.9)',
     ...shadows.lg,
-    elevation: Platform.OS === 'android' ? 12 : shadows.lg.elevation,
-    width: '88%',
-    maxWidth: 420,
+    ...createPlatformShadow({
+      offsetY: 4,
+      opacity: 0.12,
+      radius: 8,
+      elevation: 12,
+    }),
+    width: '92%',
+    maxWidth: 440,
   },
   tabPressable: {
     flex: 1,
@@ -227,13 +234,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  bubbleActiveShadow: {
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
-    elevation: Platform.OS === 'android' ? 3 : 0,
-  },
+  bubbleActiveShadow: createPlatformShadow({
+    color: colors.primary,
+    offsetY: 4,
+    opacity: 0.16,
+    radius: 8,
+    elevation: 3,
+  }),
   labelWrap: {
     marginLeft: spacing.xs,
     overflow: 'hidden',

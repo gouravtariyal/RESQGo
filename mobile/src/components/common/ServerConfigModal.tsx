@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -20,10 +18,17 @@ import {
   setCustomServerUrl,
   testServerConnection,
 } from '../../config/serverConfig';
+import {
+  DEFAULT_DEV_HOST,
+  DEV_LOCAL_PRESET_LABEL,
+  INPUT_VERTICAL_PADDING_COMPACT,
+} from '../../platform/platformConfig';
 import { palette } from '../../theme/colors';
 import { radius } from '../../theme/radius';
+import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 import { fontSizes, fontWeights } from '../../theme/typography';
+import { AppKeyboardAvoidingView } from './AppKeyboardAvoidingView';
 
 type ServerConfigModalProps = {
   visible: boolean;
@@ -91,9 +96,7 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
       transparent
       animationType="fade"
       onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.backdrop}>
+      <AppKeyboardAvoidingView style={styles.backdrop}>
         <View style={styles.card}>
           {/* Header */}
           <View style={styles.header}>
@@ -146,15 +149,17 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
             <Text style={styles.presetLabel}>Quick Presets:</Text>
             <View style={styles.presetRow}>
               <Pressable
-                onPress={() => handlePresetSelect(DEV_MACHINE_LAN_IP)}
+                onPress={() => handlePresetSelect(DEFAULT_DEV_HOST)}
                 style={styles.presetChip}>
-                <Text style={styles.presetChipText}>Host PC ({DEV_MACHINE_LAN_IP})</Text>
+                <Text style={styles.presetChipText}>{DEV_LOCAL_PRESET_LABEL}</Text>
               </Pressable>
-              <Pressable
-                onPress={() => handlePresetSelect('10.0.2.2')}
-                style={styles.presetChip}>
-                <Text style={styles.presetChipText}>Emulator (10.0.2.2)</Text>
-              </Pressable>
+              {DEV_MACHINE_LAN_IP.trim().length > 0 && (
+                <Pressable
+                  onPress={() => handlePresetSelect(DEV_MACHINE_LAN_IP)}
+                  style={styles.presetChip}>
+                  <Text style={styles.presetChipText}>Host PC ({DEV_MACHINE_LAN_IP})</Text>
+                </Pressable>
+              )}
               <Pressable
                 onPress={handleReset}
                 style={[styles.presetChip, styles.presetChipReset]}>
@@ -216,7 +221,7 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
             </Pressable>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </AppKeyboardAvoidingView>
     </Modal>
   );
 };
@@ -235,11 +240,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: radius['2xl'],
     padding: spacing.xl,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 10,
+    ...shadows.xl,
   },
   header: {
     flexDirection: 'row',
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
     borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
-    paddingVertical: Platform.OS === 'ios' ? spacing.sm : spacing.xs,
+    paddingVertical: INPUT_VERTICAL_PADDING_COMPACT ? spacing.xs : spacing.sm,
     fontSize: fontSizes.sm,
     color: '#0F172A',
   },

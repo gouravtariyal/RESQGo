@@ -1,24 +1,22 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import {
-  BackHandler,
   FlatList,
-  Platform,
   Pressable,
-  StatusBar,
   Text,
-  ToastAndroid,
   View,
   useWindowDimensions,
 } from 'react-native';
 import type { CompositeNavigationProp } from '@react-navigation/native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+import { AppStatusBar } from '../../components/common/AppStatusBar';
 import type { AppStackParamList, BottomTabParamList } from '../../navigation/types';
+import { useDoubleBackToExit } from '../../platform/backExit';
 import { useProfileStore } from '../profile/profileStore';
 import {
   HERO_GRADIENT_COLORS,
@@ -70,34 +68,7 @@ export const HomeScreen: React.FC = () => {
   }, [profile.name]);
 
   // Standard Android UX: double tap back button within 2 seconds to exit the app
-  useFocusEffect(
-    useCallback(() => {
-      if (Platform.OS !== 'android') {
-        return;
-      }
-
-      let lastBackPress = 0;
-
-      const onBackPress = () => {
-        const now = Date.now();
-        if (now - lastBackPress < 2000) {
-          BackHandler.exitApp();
-          return true;
-        }
-
-        lastBackPress = now;
-        ToastAndroid.show('Press back again to exit', ToastAndroid.SHORT);
-        return true;
-      };
-
-      const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
-        onBackPress,
-      );
-
-      return () => subscription.remove();
-    }, []),
-  );
+  useDoubleBackToExit();
 
   // These handlers are placeholders for future feature navigation wiring.
   const handleGetHelp = useCallback(() => {
@@ -108,6 +79,13 @@ export const HomeScreen: React.FC = () => {
     navigation.navigate('NearbyServices');
   }, [navigation]);
 
+  const handleOpenMap = useCallback(
+    (category: 'all' | 'petrol' | 'garage' | 'ev' | 'tow' = 'all') => {
+      navigation.navigate('NearbyMap', { category });
+    },
+    [navigation],
+  );
+
   // Home lives in Bottom Tabs; Notifications is a sibling stack screen on AppNavigator.
   const handleOpenNotifications = useCallback(() => {
     navigation.navigate('Notifications');
@@ -117,6 +95,22 @@ export const HomeScreen: React.FC = () => {
     (actionId: string) => {
       if (actionId === 'emergency-sos') {
         navigation.navigate('EmergencySOS');
+        return;
+      }
+      if (actionId === 'nearby-mechanics') {
+        navigation.navigate('NearbyMap', { category: 'garage' });
+        return;
+      }
+      if (actionId === 'fuel-delivery') {
+        navigation.navigate('NearbyMap', { category: 'petrol' });
+        return;
+      }
+      if (actionId === 'tow-truck') {
+        navigation.navigate('NearbyMap', { category: 'tow' });
+        return;
+      }
+      if (actionId === 'ev-charging') {
+        navigation.navigate('NearbyMap', { category: 'ev' });
         return;
       }
 
@@ -146,10 +140,15 @@ export const HomeScreen: React.FC = () => {
             <Text style={styles.greeting}>Good Morning</Text>
             <Text style={styles.userName}>{userDisplayName}</Text>
 
-            <View style={styles.locationRow}>
+            <Pressable
+              onPress={() => handleOpenMap('all')}
+              accessibilityRole="button"
+              accessibilityLabel="View nearby places on live map"
+              style={styles.locationRow}>
               <Text style={styles.locationIcon}>📍</Text>
-              <Text style={styles.locationText}>Current Location</Text>
-            </View>
+              <Text style={styles.locationText}>Live Map • Explore Nearby</Text>
+              <Ionicons name="chevron-forward" size={13} color="#0D9488" style={{ marginLeft: 3 }} />
+            </Pressable>
           </View>
 
           <Pressable
@@ -193,6 +192,50 @@ export const HomeScreen: React.FC = () => {
           </LinearGradient>
         </View>
 
+        {/* Dedicated "Find on Map" Card */}
+        <Pressable
+          onPress={() => handleOpenMap('all')}
+          accessibilityRole="button"
+          accessibilityLabel="Find nearest petrol pumps and garages on map"
+          style={styles.mapBannerCard}>
+          <View style={styles.mapBannerContent}>
+            <View style={styles.mapBannerBadge}>
+              <Ionicons name="navigate" size={11} color="#0F766E" />
+              <Text style={styles.mapBannerBadgeText}>LIVE RADAR MAP</Text>
+            </View>
+            <Text style={styles.mapBannerTitle}>Find Nearest Petrol Pumps & Garages</Text>
+            <Text style={styles.mapBannerSubtitle}>
+              Live fuel rates, open garages, EV chargers & directions
+            </Text>
+            <View style={styles.mapBannerQuickPills}>
+              <Pressable
+                onPress={() => handleOpenMap('petrol')}
+                accessibilityRole="button"
+                accessibilityLabel="Find petrol pumps"
+                style={styles.mapBannerPill}>
+                <Text style={styles.mapBannerPillText}>⛽ Petrol Pumps</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => handleOpenMap('garage')}
+                accessibilityRole="button"
+                accessibilityLabel="Find garages"
+                style={styles.mapBannerPill}>
+                <Text style={styles.mapBannerPillText}>🛠️ Garages</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => handleOpenMap('ev')}
+                accessibilityRole="button"
+                accessibilityLabel="Find EV charging"
+                style={styles.mapBannerPill}>
+                <Text style={styles.mapBannerPillText}>🔋 EV Stations</Text>
+              </Pressable>
+            </View>
+          </View>
+          <View style={styles.mapBannerArrow}>
+            <Ionicons name="arrow-forward" size={18} color="#0D9488" />
+          </View>
+        </Pressable>
+
         {/* Quick actions highlight the most common help categories. */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Quick Actions</Text>
@@ -201,6 +244,7 @@ export const HomeScreen: React.FC = () => {
     ),
     [
       handleGetHelp,
+      handleOpenMap,
       handleOpenNotifications,
       styles.greeting,
       styles.header,
@@ -216,6 +260,16 @@ export const HomeScreen: React.FC = () => {
       styles.locationIcon,
       styles.locationRow,
       styles.locationText,
+      styles.mapBannerArrow,
+      styles.mapBannerBadge,
+      styles.mapBannerBadgeText,
+      styles.mapBannerCard,
+      styles.mapBannerContent,
+      styles.mapBannerPill,
+      styles.mapBannerPillText,
+      styles.mapBannerQuickPills,
+      styles.mapBannerSubtitle,
+      styles.mapBannerTitle,
       styles.notificationBadgeDot,
       styles.notificationButton,
       styles.heroDecorCircle,
@@ -231,7 +285,17 @@ export const HomeScreen: React.FC = () => {
       <View>
         {/* Nearby services card shows the closest trusted service option. */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Nearby Services</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>Nearby Services</Text>
+            <Pressable
+              onPress={() => handleOpenMap('garage')}
+              accessibilityRole="button"
+              accessibilityLabel="View nearby garages on live map"
+              style={styles.viewMapBadge}>
+              <Ionicons name="map" size={13} color="#0D9488" />
+              <Text style={styles.viewMapBadgeText}>Live Map</Text>
+            </Pressable>
+          </View>
           <Pressable
             onPress={handleOpenNearbyServices}
             accessibilityRole="button"
@@ -276,12 +340,14 @@ export const HomeScreen: React.FC = () => {
       </View>
     ),
     [
+      handleOpenMap,
       handleOpenNearbyServices,
       styles.activityLabel,
       styles.activityStatusText,
       styles.activityStatusWrap,
       styles.activityValue,
       styles.section,
+      styles.sectionHeaderRow,
       styles.sectionTitle,
       styles.serviceHeader,
       styles.serviceMeta,
@@ -290,6 +356,8 @@ export const HomeScreen: React.FC = () => {
       styles.serviceStatsRow,
       styles.serviceStatusText,
       styles.serviceStatusWrap,
+      styles.viewMapBadge,
+      styles.viewMapBadgeText,
     ],
   );
 
@@ -299,7 +367,7 @@ export const HomeScreen: React.FC = () => {
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F0FDFA" translucent={false} />
+      <AppStatusBar barStyle="dark-content" backgroundColor="#F0FDFA" translucent={false} />
       {/* Bottom safe area is handled by the floating Bottom Tab Navigator. */}
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <FlatList

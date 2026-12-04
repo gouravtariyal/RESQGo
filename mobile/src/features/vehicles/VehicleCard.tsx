@@ -1,6 +1,9 @@
 import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import type { AppStackParamList } from '../../navigation/types';
 import { createStyles } from './styles';
 import type { Vehicle } from './types';
 
@@ -22,6 +25,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = memo(
   ({ vehicle, index = 0, expanded = false, onToggleDetails, onEdit, onDelete }) => {
     const { width } = useWindowDimensions();
     const styles = useMemo(() => createStyles(width), [width]);
+    const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
 
     // Gentle entrance animation so the list feels polished.
     const opacity = useRef(new Animated.Value(0)).current;
@@ -50,6 +54,19 @@ export const VehicleCard: React.FC<VehicleCardProps> = memo(
       };
     }, [index, opacity, translateY]);
 
+    const isEv = vehicle.fuelType === 'EV';
+
+    const handleOpenEvDashboard = () => {
+      navigation.navigate('EVDashboard', {
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        registrationNumber: vehicle.registrationNumber,
+        manufacturer: vehicle.manufacturer,
+        model: vehicle.model,
+        vin: vehicle.vin,
+      });
+    };
+
     return (
       <Animated.View style={{ opacity, transform: [{ translateY }] }}>
         <Pressable
@@ -71,8 +88,10 @@ export const VehicleCard: React.FC<VehicleCardProps> = memo(
 
           {/* Quick meta chips keep the card scannable */}
           <View style={styles.metaRow}>
-            <View style={styles.metaChip}>
-              <Text style={styles.metaChipText}>{vehicle.fuelType}</Text>
+            <View style={[styles.metaChip, isEv && styles.evTag]}>
+              <Text style={[styles.metaChipText, isEv && styles.evTagText]}>
+                {isEv ? '⚡ EV' : vehicle.fuelType}
+              </Text>
             </View>
             <View style={styles.metaChip}>
               <Text style={styles.metaChipText}>{vehicle.color}</Text>
@@ -81,6 +100,17 @@ export const VehicleCard: React.FC<VehicleCardProps> = memo(
               <Text style={styles.metaChipText}>{vehicle.year}</Text>
             </View>
           </View>
+
+          {/* EV Battery & Charging status shortcut banner */}
+          {isEv ? (
+            <Pressable
+              onPress={handleOpenEvDashboard}
+              accessibilityRole="button"
+              accessibilityLabel={`Open EV Battery & Charging status for ${vehicle.name}`}
+              style={styles.evCtaButton}>
+              <Text style={styles.evCtaText}>⚡ Battery & Charging Telematics</Text>
+            </Pressable>
+          ) : null}
 
           {/* Expanded details block */}
           {expanded ? (

@@ -1,38 +1,33 @@
 /**
  * RESQGo elevation / shadow tokens (iOS + Android).
- * Apply both shadow* (iOS) and elevation (Android) in StyleSheet usage.
+ * Delegates platform-specific shadow* (iOS) vs elevation (Android) to `src/platform/shadow`.
  */
 
-import type { ViewStyle } from 'react-native';
-
+import { createPlatformShadow, type ShadowStyle } from '../platform/shadow';
 import { palette } from './colors';
-
-type ShadowStyle = Pick<
-  ViewStyle,
-  'shadowColor' | 'shadowOffset' | 'shadowOpacity' | 'shadowRadius' | 'elevation'
->;
 
 const createShadow = (
   offsetY: number,
   radius: number,
   opacity: number,
   elevation: number,
-): ShadowStyle => ({
-  shadowColor: palette.slate900,
-  shadowOffset: { width: 0, height: offsetY },
-  shadowOpacity: opacity,
-  shadowRadius: radius,
-  elevation,
-});
+): ShadowStyle =>
+  createPlatformShadow({
+    color: palette.slate900,
+    offsetY,
+    opacity,
+    radius,
+    elevation,
+  });
 
 export const shadows = {
-  none: {
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
+  none: createPlatformShadow({
+    color: 'transparent',
+    offsetY: 0,
+    opacity: 0,
+    radius: 0,
     elevation: 0,
-  } satisfies ShadowStyle,
+  }),
   sm: createShadow(1, 2, 0.08, 1),
   md: createShadow(2, 4, 0.1, 3),
   lg: createShadow(4, 8, 0.12, 6),

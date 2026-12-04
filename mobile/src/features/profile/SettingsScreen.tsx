@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '../../components/common/BackButton';
 import { ServerConfigModal } from '../../components/common/ServerConfigModal';
 import { getCurrentServerUrlSync } from '../../config/serverConfig';
 import type { AppStackParamList } from '../../navigation/types';
@@ -51,13 +52,7 @@ export const SettingsScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}>
           {/* Header */}
           <View style={styles.headerRow}>
-            <Pressable
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={styles.backButton}>
-              <Text style={styles.backButtonText}>{'<'}</Text>
-            </Pressable>
+            <BackButton />
 
             <View style={styles.headerTextWrap}>
               <Text style={styles.headerTitle} accessibilityRole="header">

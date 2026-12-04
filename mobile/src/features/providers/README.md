@@ -1,5 +1,5 @@
-﻿# providers
+# providers
 
-Providers feature. Browse, filter, and view emergency / service providers.
+Canonical Providers feature module for RESQGo.
 
-Keep screens, feature-local components, hooks, and types inside this folder. Export the public surface via `index.ts` when implementation begins.
+Browse, filter, and view emergency and roadside service providers (discovery, detail, and related screens). Shared UI stays in `src/components/`; networking stays in `src/api` and `src/services`.

@@ -1,8 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -16,6 +14,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
+import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
 import {
   CTA_GRADIENT_COLORS,
@@ -70,6 +70,7 @@ export const AddVehicleScreen: React.FC = () => {
       fuelType: editingVehicle.fuelType,
       color: editingVehicle.color,
       year: editingVehicle.year,
+      vin: editingVehicle.vin || '',
     };
   });
 
@@ -108,6 +109,7 @@ export const AddVehicleScreen: React.FC = () => {
       registrationNumber: normalizeRegistrationNumber(formValues.registrationNumber),
       color: formValues.color.trim(),
       year: formValues.year.trim(),
+      vin: formValues.vin ? formValues.vin.trim().toUpperCase() : '',
     };
 
     const nextErrors = validateVehicleForm(normalizedValues);
@@ -143,22 +145,14 @@ export const AddVehicleScreen: React.FC = () => {
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardView}>
+        <AppKeyboardAvoidingView style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.formScrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             {/* Header with back navigation */}
             <View style={styles.formHeaderRow}>
-              <Pressable
-                onPress={() => navigation.goBack()}
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-                style={styles.backButton}>
-                <Text style={styles.backButtonText}>{'<'}</Text>
-              </Pressable>
+              <BackButton />
 
               <View style={styles.formHeaderText}>
                 <Text style={styles.formTitle} accessibilityRole="header">
@@ -255,6 +249,20 @@ export const AddVehicleScreen: React.FC = () => {
                 ) : null}
               </View>
 
+              {/* Optional VIN for EV Telematics pairing */}
+              {formValues.fuelType === 'EV' ? (
+                <FormField
+                  label="Vehicle Identification Number (VIN) [Optional]"
+                  value={formValues.vin || ''}
+                  placeholder="e.g. MAT622144NKA12345"
+                  autoCapitalize="characters"
+                  focused={focusedField === 'vin'}
+                  onFocus={() => setFocusedField('vin')}
+                  onBlur={() => setFocusedField(null)}
+                  onChangeText={value => updateField('vin', value.toUpperCase())}
+                />
+              ) : null}
+
               <FormField
                 label="Color"
                 value={formValues.color}
@@ -299,7 +307,7 @@ export const AddVehicleScreen: React.FC = () => {
               </LinearGradient>
             </Pressable>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </AppKeyboardAvoidingView>
       </SafeAreaView>
     </LinearGradient>
   );

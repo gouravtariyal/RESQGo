@@ -1,8 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Switch,
@@ -17,6 +15,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
+import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
 import { colors } from '../../theme/colors';
 import { getEmergencyContactById, useEmergencyContacts } from './contactsStore';
@@ -126,21 +126,13 @@ export const AddEmergencyContactScreen: React.FC = () => {
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-        <KeyboardAvoidingView
-          style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <AppKeyboardAvoidingView style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.formScrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             <View style={styles.headerRow}>
-              <Pressable
-                onPress={() => navigation.goBack()}
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-                style={styles.backButton}>
-                <Text style={styles.backButtonText}>{'<'}</Text>
-              </Pressable>
+              <BackButton />
               <View style={styles.headerTextWrap}>
                 <Text style={styles.headerTitle} accessibilityRole="header">
                   {isEditing ? 'Edit Contact' : 'Add Contact'}
@@ -252,7 +244,7 @@ export const AddEmergencyContactScreen: React.FC = () => {
               </LinearGradient>
             </Pressable>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </AppKeyboardAvoidingView>
       </SafeAreaView>
     </LinearGradient>
   );

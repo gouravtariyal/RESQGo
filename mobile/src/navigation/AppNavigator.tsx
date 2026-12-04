@@ -9,12 +9,13 @@ import {
 } from '../features/emergencyContacts';
 import { HistoryDetailsScreen } from '../features/history';
 import { PrivacyPolicyScreen, TermsScreen } from '../features/legal';
+import { NearbyMapScreen } from '../features/map';
 import { NotificationsScreen } from '../features/notifications';
 import { EditProfileScreen, SettingsScreen } from '../features/profile';
 import { ServicesScreen } from '../features/services';
 import { SOSScreen } from '../features/sos';
 import { SupportScreen } from '../features/support';
-import { AddVehicleScreen } from '../features/vehicles';
+import { AddVehicleScreen, EVDashboardScreen } from '../features/vehicles';
 import { BottomTabNavigator } from './BottomTabNavigator';
 import type { AppStackParamList } from './types';
 
@@ -45,9 +46,19 @@ export const AppNavigator: React.FC = () => {
         options={{ animation: 'slide_from_right' }}
       />
       <Stack.Screen
+        name="EVDashboard"
+        component={EVDashboardScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
         name="NearbyServices"
         component={ServicesScreen}
         options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="NearbyMap"
+        component={NearbyMapScreen}
+        options={{ animation: 'slide_from_bottom' }}
       />
       <Stack.Screen
         name="EmergencySOS"

@@ -1,11 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
-  StatusBar,
   Text,
   TextInput,
   View,
@@ -18,10 +15,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+import { AppKeyboardAvoidingView } from '../../../components/common/AppKeyboardAvoidingView';
+import { AppStatusBar } from '../../../components/common/AppStatusBar';
 import { LoadingOverlay } from '../../../components/loaders/LoadingOverlay';
 import { AuthHeroGraphic } from '../../../components/common/AuthHeroGraphic';
 import { ServerConfigModal } from '../../../components/common/ServerConfigModal';
 import { getCurrentServerUrlSync } from '../../../config/serverConfig';
+import { APPLE_SIGNIN_STATUS_MESSAGE } from '../../../platform/platformConfig';
 import type {
   AuthStackParamList,
   RootStackParamList,
@@ -279,17 +279,12 @@ export const RegisterScreen: React.FC = () => {
   }, [navigation]);
 
   const handleAppleContinue = useCallback(() => {
-    Alert.alert(
-      'Apple Sign-In',
-      Platform.OS === 'ios'
-        ? 'Apple Sign-In is configured for iOS production builds.'
-        : 'Apple Sign-In is only available on iOS devices.',
-    );
+    Alert.alert('Apple Sign-In', APPLE_SIGNIN_STATUS_MESSAGE);
   }, []);
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#14B8A6" translucent />
+      <AppStatusBar barStyle="light-content" backgroundColor="#14B8A6" translucent />
       <LinearGradient
         colors={[...SCREEN_GRADIENT_COLORS]}
         start={SCREEN_GRADIENT_START}
@@ -307,9 +302,7 @@ export const RegisterScreen: React.FC = () => {
             </Pressable>
           </View>
 
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={styles.keyboardView}>
+          <AppKeyboardAvoidingView style={styles.keyboardView}>
             <ScrollView
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
@@ -647,7 +640,7 @@ export const RegisterScreen: React.FC = () => {
                 </View>
               </View>
             </ScrollView>
-          </KeyboardAvoidingView>
+          </AppKeyboardAvoidingView>
         </SafeAreaView>
       </LinearGradient>
 

@@ -2,7 +2,6 @@ import React, { useCallback, useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
-  StatusBar,
   Text,
   View,
   useWindowDimensions,
@@ -13,6 +12,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+import { AppStatusBar } from '../../components/common/AppStatusBar';
 import { AuthHeroGraphic } from '../../components/common/AuthHeroGraphic';
 import type { AuthStackParamList } from '../../navigation/types';
 import {
@@ -46,7 +46,7 @@ export const OnboardingScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#14B8A6" translucent />
+      <AppStatusBar barStyle="light-content" backgroundColor="#14B8A6" translucent />
       <LinearGradient
         colors={[...HERO_GRADIENT_COLORS]}
         start={HERO_GRADIENT_START}

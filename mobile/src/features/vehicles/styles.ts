@@ -245,6 +245,32 @@ export const createStyles = (width: number) => {
     actionButtonTextDanger: {
       color: colors.error,
     },
+    evCtaButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+      backgroundColor: '#0D9488',
+      borderRadius: radius.xl,
+      paddingVertical: spacing.sm + 2,
+      paddingHorizontal: spacing.md,
+      marginTop: spacing.md,
+    },
+    evCtaText: {
+      ...typography.caption,
+      color: colors.surface,
+      fontWeight: fontWeights.bold,
+      fontSize: 13,
+    },
+    evTag: {
+      backgroundColor: '#CCFBF1',
+      borderColor: '#14B8A6',
+      borderWidth: 1,
+    },
+    evTagText: {
+      color: '#0F766E',
+      fontWeight: fontWeights.bold,
+    },
 
     // Add / Edit form screen
     formScrollContent: {

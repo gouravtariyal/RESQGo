@@ -6,6 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
 import { formatAmount, getHistoryById } from './data';
 import {
@@ -84,13 +85,7 @@ export const HistoryDetailsScreen: React.FC = () => {
             showsVerticalScrollIndicator={false}>
             {/* Header */}
             <View style={styles.detailsHeaderRow}>
-              <Pressable
-                onPress={() => navigation.goBack()}
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-                style={styles.backButton}>
-                <Text style={styles.backButtonText}>{'<'}</Text>
-              </Pressable>
+              <BackButton />
 
               <View style={styles.detailsHeaderText}>
                 <Text style={styles.detailsTitle} accessibilityRole="header">

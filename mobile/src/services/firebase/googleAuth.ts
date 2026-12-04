@@ -1,8 +1,8 @@
 import auth from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { Platform } from 'react-native';
 
 import { GOOGLE_WEB_CLIENT_ID } from '../../config/env';
+import { ensureGooglePlayServicesReady } from '../../platform/googlePlayServices';
 
 let isGoogleSignInConfigured = false;
 
@@ -37,9 +37,7 @@ export class GoogleSignInCancelledError extends Error {
 export async function signInWithGoogle(): Promise<void> {
   ensureGoogleSignInConfigured();
 
-  if (Platform.OS === 'android') {
-    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-  }
+  await ensureGooglePlayServicesReady();
 
   const signInResult = await GoogleSignin.signIn();
 

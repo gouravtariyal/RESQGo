@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { HistoryScreen } from '../features/history';
 import { HomeScreen } from '../features/home';
+import { NearbyMapScreen } from '../features/map';
 import { ProfileScreen } from '../features/profile';
 import { VehiclesScreen } from '../features/vehicles';
 import { FloatingTabBar } from './FloatingTabBar';
@@ -29,6 +30,11 @@ export const BottomTabNavigator: React.FC = () => {
         name="Home"
         component={HomeScreen}
         options={{ tabBarAccessibilityLabel: 'Home tab' }}
+      />
+      <Tab.Screen
+        name="Map"
+        component={NearbyMapScreen}
+        options={{ tabBarAccessibilityLabel: 'Map tab' }}
       />
       <Tab.Screen
         name="History"

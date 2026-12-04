@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList, AuthStackParamList } from '../../navigation/types';
 import { BUSINESS_HOURS, DUMMY_FAQS, SUPPORT_CHANNELS } from './data';
 import { FAQCard } from './FAQCard';
@@ -77,13 +78,7 @@ export const SupportScreen: React.FC = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View style={styles.headerRow}>
-            <Pressable
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={styles.backButton}>
-              <Text style={styles.backButtonText}>{'<'}</Text>
-            </Pressable>
+            <BackButton />
             <View style={styles.headerTextWrap}>
               <Text style={styles.headerTitle} accessibilityRole="header">
                 Help & Support

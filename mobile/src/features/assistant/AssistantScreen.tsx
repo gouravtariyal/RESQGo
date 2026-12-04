@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   Text,
   View,
@@ -13,6 +11,8 @@ import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
+import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
 import { ChatBubble } from './ChatBubble';
 import {
@@ -115,19 +115,12 @@ export const AssistantScreen: React.FC = () => {
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-        <KeyboardAvoidingView
+        <AppKeyboardAvoidingView
           style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
+          useDefaultVerticalOffset>
           {/* Header with online presence indicator */}
           <View style={styles.header}>
-            <Pressable
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={styles.backButton}>
-              <Text style={styles.backButtonText}>{'<'}</Text>
-            </Pressable>
+            <BackButton />
 
             <View style={styles.avatarWrap}>
               <Text style={styles.avatarEmoji}>🤖</Text>
@@ -163,7 +156,7 @@ export const AssistantScreen: React.FC = () => {
             onSend={handleSend}
             disabled={isReplying}
           />
-        </KeyboardAvoidingView>
+        </AppKeyboardAvoidingView>
       </SafeAreaView>
     </LinearGradient>
   );

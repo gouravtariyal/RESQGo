@@ -27,6 +27,7 @@ export type AuthStackParamList = {
  */
 export type BottomTabParamList = {
   Home: undefined;
+  Map: undefined;
   History: undefined;
   Vehicles: undefined;
   Profile: undefined;
@@ -43,7 +44,20 @@ export type AppStackParamList = {
         vehicleId?: string;
       }
     | undefined;
+  EVDashboard: {
+    vehicleId: string;
+    vehicleName: string;
+    registrationNumber: string;
+    manufacturer?: string;
+    model?: string;
+    vin?: string;
+  };
   NearbyServices: undefined;
+  NearbyMap:
+    | {
+        category?: 'all' | 'petrol' | 'garage' | 'ev' | 'tow';
+      }
+    | undefined;
   EmergencySOS: undefined;
   AIAssistant: undefined;
   HistoryDetails: {

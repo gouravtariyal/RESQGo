@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -16,6 +14,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+import { AppKeyboardAvoidingView } from '../../../components/common/AppKeyboardAvoidingView';
 import type { AuthStackParamList, RootStackParamList } from '../../../navigation/types';
 import { handlePhoneAuthError } from '../../../services/firebase/phoneAuthErrors';
 import { sendPhoneOtp, verifyPhoneOtp } from '../../../services/firebase/phoneAuth';
@@ -240,9 +239,7 @@ export const OtpScreen: React.FC = () => {
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardView}>
+        <AppKeyboardAvoidingView style={styles.keyboardView}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
@@ -355,7 +352,7 @@ export const OtpScreen: React.FC = () => {
               </View>
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </AppKeyboardAvoidingView>
       </SafeAreaView>
     </LinearGradient>
   );

@@ -5,9 +5,14 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
+    "pod-install": "cd ios && bundle exec pod install",
+    "clean:ios": "rm -rf ios/build ios/Pods ios/Podfile.lock",
+    "clean:android": "cd android && ./gradlew clean",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "start:reset": "react-native start --reset-cache",
+    "test": "jest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",

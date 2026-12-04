@@ -4,6 +4,7 @@ const helmet = require('helmet');
 
 const authRoutes = require('./routes/authRoutes');
 const adminAuthRoutes = require('./routes/adminAuthRoutes');
+const evRoutes = require('./routes/evRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -23,6 +24,7 @@ app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminAuthRoutes);
+app.use('/api/ev', evRoutes);
 
 // Health check endpoints
 app.get('/', (req, res) => {

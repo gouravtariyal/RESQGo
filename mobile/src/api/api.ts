@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-import { API_BASE_URL, API_URL } from '../config/env';
+import { API_BASE_URL } from '../config/env';
 import { getCurrentServerUrlSync, initializeServerUrl } from '../config/serverConfig';
 import { getAuthToken } from '../utils/storage';
 

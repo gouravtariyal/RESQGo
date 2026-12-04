@@ -14,6 +14,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
@@ -90,6 +91,20 @@ export const ServicesScreen: React.FC = () => {
     );
   }, []);
 
+  const handleOpenMap = useCallback(() => {
+    let catParam: 'all' | 'petrol' | 'garage' | 'ev' | 'tow' = 'all';
+    if (selectedCategory === 'Fuel Delivery') catParam = 'petrol';
+    else if (
+      selectedCategory === 'Mechanic' ||
+      selectedCategory === 'Battery Jump' ||
+      selectedCategory === 'Flat Tyre'
+    )
+      catParam = 'garage';
+    else if (selectedCategory === 'Tow Truck') catParam = 'tow';
+    else if (selectedCategory === 'EV Charging') catParam = 'ev';
+    navigation.navigate('NearbyMap', { category: catParam });
+  }, [navigation, selectedCategory]);
+
   const renderService = useCallback(
     ({ item }: { item: NearbyService }) => (
       <ServiceCard service={item} onCall={handleCall} onBook={handleBook} />
@@ -108,6 +123,15 @@ export const ServicesScreen: React.FC = () => {
             <Text style={styles.locationLabel}>Current Location</Text>
             <Text style={styles.locationValue}>Connaught Place, New Delhi</Text>
           </View>
+
+          <Pressable
+            onPress={handleOpenMap}
+            accessibilityRole="button"
+            accessibilityLabel="Switch to live map view"
+            style={styles.mapToggleButton}>
+            <Ionicons name="map" size={15} color="#0D9488" />
+            <Text style={styles.mapToggleButtonText}>Map</Text>
+          </Pressable>
         </View>
 
         <Text style={styles.title} accessibilityRole="header">
@@ -160,11 +184,10 @@ export const ServicesScreen: React.FC = () => {
       </View>
     ),
     [
+      handleOpenMap,
       navigation,
       searchQuery,
       selectedCategory,
-      styles.backButton,
-      styles.backButtonText,
       styles.categoriesContent,
       styles.categoriesLabel,
       styles.categoriesScroll,
@@ -176,6 +199,8 @@ export const ServicesScreen: React.FC = () => {
       styles.headerTextWrap,
       styles.locationLabel,
       styles.locationValue,
+      styles.mapToggleButton,
+      styles.mapToggleButtonText,
       styles.searchIcon,
       styles.searchInput,
       styles.searchWrap,

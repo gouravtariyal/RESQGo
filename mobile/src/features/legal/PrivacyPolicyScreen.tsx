@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
 import {
   SCREEN_GRADIENT_COLORS,
@@ -66,13 +67,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
           <View style={styles.headerRow}>
-            <Pressable
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={styles.backButton}>
-              <Text style={styles.backButtonText}>{'<'}</Text>
-            </Pressable>
+            <BackButton />
             <Text style={styles.headerTitle} accessibilityRole="header">
               Privacy Policy
             </Text>

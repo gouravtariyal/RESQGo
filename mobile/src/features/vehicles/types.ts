@@ -13,6 +13,8 @@ export type Vehicle = {
   fuelType: FuelType;
   color: string;
   year: string;
+  /** Optional VIN used for EV telematics */
+  vin?: string;
   /** Optional emoji/icon used until real photos are available. */
   icon: string;
 };
@@ -20,3 +22,14 @@ export type Vehicle = {
 export type VehicleFormValues = Omit<Vehicle, 'id' | 'icon'>;
 
 export const FUEL_TYPES: FuelType[] = ['Petrol', 'Diesel', 'EV', 'CNG'];
+
+export type {
+  EvBatteryData,
+  EvChargingData,
+  EvChargingStatus,
+  EvConnectionStatus,
+  EvConnectivityData,
+  EvFreshnessData,
+  EvTelemetryResponse,
+} from '../../api/evApi';
+

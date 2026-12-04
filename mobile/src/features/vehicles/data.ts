@@ -25,6 +25,7 @@ export const DUMMY_VEHICLES: Vehicle[] = [
     fuelType: 'EV',
     color: 'Blue',
     year: '2023',
+    vin: 'MAT622144NKA12345',
     icon: '🚙',
   },
   {

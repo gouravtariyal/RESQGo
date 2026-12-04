@@ -1,10 +1,41 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { API_URL, DEV_MACHINE_LAN_IP } from './env';
+
+import { DEFAULT_DEV_HOST, IS_ANDROID, IS_IOS } from '../platform/platformConfig';
+import { API_URL } from './env';
 
 const STORAGE_KEY_CUSTOM_SERVER_URL = '@resqgo_custom_server_url';
 
-let activeServerUrl: string = API_URL;
+/**
+ * Translates local loopback hosts for the active dev runtime:
+ * - Android Emulator maps host loopback to `10.0.2.2`
+ * - iOS Simulator maps host loopback to `localhost`
+ */
+export const resolvePlatformDevUrl = (urlString: string): string => {
+  if (!__DEV__) {
+    return urlString;
+  }
+
+  const trimmed = urlString.trim().replace(/\/+$/, '');
+
+  if (IS_ANDROID) {
+    return trimmed.replace(
+      /^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i,
+      `$1${DEFAULT_DEV_HOST}`,
+    );
+  }
+
+  if (IS_IOS) {
+    return trimmed.replace(
+      /^(https?:\/\/)(10\.0\.2\.2|127\.0\.0\.1)(?=[:/]|$)/i,
+      `$1${DEFAULT_DEV_HOST}`,
+    );
+  }
+
+  return trimmed;
+};
+
+let activeServerUrl: string = resolvePlatformDevUrl(API_URL);
 let isInitialized = false;
 
 /**
@@ -48,14 +79,15 @@ export const normalizeServerUrl = (input: string): string => {
     cleaned = `${cleaned}/api`;
   }
 
-  return cleaned;
+  return resolvePlatformDevUrl(cleaned);
 };
 
 /**
- * Returns the currently active server URL synchronously (uses cached value).
+ * Returns the currently active server URL synchronously (uses cached value),
+ * ensuring localhost/10.0.2.2 matches the current platform in dev mode.
  */
 export const getCurrentServerUrlSync = (): string => {
-  return activeServerUrl;
+  return resolvePlatformDevUrl(activeServerUrl);
 };
 
 /**
@@ -63,19 +95,19 @@ export const getCurrentServerUrlSync = (): string => {
  */
 export const initializeServerUrl = async (): Promise<string> => {
   if (isInitialized) {
-    return activeServerUrl;
+    return getCurrentServerUrlSync();
   }
 
   try {
     const saved = await AsyncStorage.getItem(STORAGE_KEY_CUSTOM_SERVER_URL);
     if (saved && saved.trim()) {
-      activeServerUrl = saved.trim();
+      activeServerUrl = resolvePlatformDevUrl(saved.trim());
     } else {
-      activeServerUrl = API_URL;
+      activeServerUrl = resolvePlatformDevUrl(API_URL);
     }
   } catch (error) {
     console.warn('[serverConfig] Failed to load custom server URL', error);
-    activeServerUrl = API_URL;
+    activeServerUrl = resolvePlatformDevUrl(API_URL);
   }
 
   isInitialized = true;
@@ -106,8 +138,8 @@ export const resetServerUrlToDefault = async (): Promise<string> => {
   } catch (error) {
     console.warn('[serverConfig] Failed to remove custom server URL', error);
   }
-  activeServerUrl = API_URL;
-  return API_URL;
+  activeServerUrl = resolvePlatformDevUrl(API_URL);
+  return activeServerUrl;
 };
 
 /**
