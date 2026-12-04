@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import { formatAmount, type HistoryStatus, type ServiceHistoryItem } from './data';
 import { createStyles } from './styles';
 
@@ -44,7 +45,8 @@ const getStatusStyles = (
 export const HistoryCard: React.FC<HistoryCardProps> = memo(
   ({ item, onViewDetails }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
     const statusStyles = getStatusStyles(item.status, styles);
 
     return (

@@ -20,7 +20,6 @@ import { AppStatusBar } from '../../../components/common/AppStatusBar';
 import { LoadingOverlay } from '../../../components/loaders/LoadingOverlay';
 import { AuthHeroGraphic } from '../../../components/common/AuthHeroGraphic';
 import { ServerConfigModal } from '../../../components/common/ServerConfigModal';
-import { getCurrentServerUrlSync } from '../../../config/serverConfig';
 import { APPLE_SIGNIN_STATUS_MESSAGE } from '../../../platform/platformConfig';
 import type {
   AuthStackParamList,
@@ -76,6 +75,7 @@ export const RegisterScreen: React.FC = () => {
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showServerConfig, setShowServerConfig] = useState(false);
+  const [networkError, setNetworkError] = useState<string | null>(null);
 
   const isNameValid = fullName.trim().length >= 2;
   const isPhoneValid = phoneNumber.length === MAX_PHONE_DIGITS;
@@ -99,9 +99,11 @@ export const RegisterScreen: React.FC = () => {
   const handlePhoneChange = useCallback((value: string) => {
     const digitsOnly = value.replace(/\D/g, '').slice(0, MAX_PHONE_DIGITS);
     setPhoneNumber(digitsOnly);
+    setNetworkError(null);
   }, []);
 
   const handleRegister = useCallback(async () => {
+    setNetworkError(null);
     // Mark all fields as touched for validation visibility
     setTouchedFields({
       fullName: true,
@@ -207,17 +209,7 @@ export const RegisterScreen: React.FC = () => {
         message.toLowerCase().includes('network') ||
         message.toLowerCase().includes('timed out')
       ) {
-        Alert.alert(
-          'Unable to reach server',
-          `${message}\n\nEndpoint: ${getCurrentServerUrlSync()}\n\nMake sure your backend is running or update the server address.`,
-          [
-            { text: 'Cancel', style: 'cancel' },
-            {
-              text: 'Configure Server',
-              onPress: () => setShowServerConfig(true),
-            },
-          ],
-        );
+        setNetworkError(message);
       } else {
         Alert.alert('Registration Failed', message);
       }
@@ -587,6 +579,10 @@ export const RegisterScreen: React.FC = () => {
                       </Text>
                     </View>
                   </Pressable>
+
+                  {networkError ? (
+                    <Text style={styles.errorText}>{networkError}</Text>
+                  ) : null}
 
                   {/* Primary Sign Up / Create Account Button */}
                   <Pressable

@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import type { ProfileMenuItem } from './data';
 import { createStyles } from './styles';
 
@@ -18,7 +19,8 @@ type MenuItemProps = {
 export const MenuItem: React.FC<MenuItemProps> = memo(
   ({ item, isLast = false, onPress }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
     return (
       <Pressable

@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import type { NotificationItem } from './data';
 import { createStyles } from './styles';
 
@@ -17,7 +18,8 @@ type NotificationCardProps = {
 export const NotificationCard: React.FC<NotificationCardProps> = memo(
   ({ item, onPress }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
     return (
       <Pressable

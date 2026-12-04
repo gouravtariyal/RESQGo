@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { Animated, Text, View, useWindowDimensions } from 'react-native';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import { formatMessageTime, type ChatMessage } from './data';
 import { createStyles } from './styles';
 
@@ -15,7 +16,8 @@ type ChatBubbleProps = {
  */
 export const ChatBubble: React.FC<ChatBubbleProps> = memo(({ message }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const isUser = message.sender === 'user';
 
   // Soft fade/slide-in when a new bubble appears.

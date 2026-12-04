@@ -1,17 +1,17 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 import { fontSizes, fontWeights, typography } from '../../theme/typography';
 
-const SOS_RED = colors.error;
+const SOS_RED = lightColors.error;
 const SOS_RED_DEEP = '#B91C1C';
 const BASE_WIDTH = 375;
 
 /** Soft page background with a light emergency tint. */
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#FEF2F2', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = [lightColors.background, '#FEF2F2', lightColors.background] as const;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
@@ -23,15 +23,16 @@ export const SOS_GRADIENT_END = { x: 0.8, y: 1 };
 /**
  * Builds responsive styles for the Emergency SOS screen and contact cards.
  */
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
   const sosButtonSize = Math.round(180 * scale);
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: 'transparent',
     },
     gradient: {
       flex: 1,
@@ -120,7 +121,7 @@ export const createStyles = (width: number) => {
     sosButtonLabel: {
       ...typography.display,
       fontSize: Math.round(fontSizes['4xl'] * scale),
-      color: colors.textOnPrimary,
+      color: '#FFFFFF',
       fontWeight: fontWeights.bold,
       letterSpacing: 1,
     },
@@ -147,10 +148,10 @@ export const createStyles = (width: number) => {
 
     // Activated banner
     activatedBanner: {
-      backgroundColor: '#FEF2F2',
+      backgroundColor: colors.dangerSurface,
       borderRadius: radius['2xl'],
       borderWidth: 1,
-      borderColor: '#FECACA',
+      borderColor: isDark ? 'rgba(239, 68, 68, 0.45)' : '#FECACA',
       padding: spacing.xl,
       alignItems: 'center',
       marginBottom: spacing.xl,
@@ -163,7 +164,7 @@ export const createStyles = (width: number) => {
     activatedTitle: {
       ...typography.h2,
       fontSize: Math.round(fontSizes['2xl'] * scale),
-      color: SOS_RED_DEEP,
+      color: isDark ? colors.error : SOS_RED_DEEP,
       textAlign: 'center',
     },
     activatedSubtitle: {
@@ -198,7 +199,7 @@ export const createStyles = (width: number) => {
       width: Math.round(48 * scale),
       height: Math.round(48 * scale),
       borderRadius: Math.round(24 * scale),
-      backgroundColor: '#FEF2F2',
+      backgroundColor: colors.dangerSurface,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -223,9 +224,9 @@ export const createStyles = (width: number) => {
       minHeight: 40,
       borderRadius: radius.full,
       paddingHorizontal: spacing.lg,
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipSelectedBackground,
       borderWidth: 1,
-      borderColor: '#BFDBFE',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.4)' : '#BFDBFE',
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -261,10 +262,10 @@ export const createStyles = (width: number) => {
     },
     coordBlock: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: colors.inputBackground,
       borderRadius: radius.xl,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.borderStrong,
       padding: spacing.md,
     },
     coordLabel: {

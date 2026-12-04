@@ -15,13 +15,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { validateProfileForm } from './data';
 import { useProfileStore } from './profileStore';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -40,7 +40,8 @@ type EditProfileNavigationProp = NativeStackNavigationProp<
 export const EditProfileScreen: React.FC = () => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { profile, saveProfile } = useProfileStore();
 
   const [name, setName] = useState(profile.name);
@@ -68,7 +69,7 @@ export const EditProfileScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
@@ -107,7 +108,7 @@ export const EditProfileScreen: React.FC = () => {
                   onFocus={() => setFocusedField('name')}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Enter your name"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.placeholder}
                   accessibilityLabel="Name"
                   style={[
                     styles.input,
@@ -131,7 +132,7 @@ export const EditProfileScreen: React.FC = () => {
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Enter your email"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.placeholder}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   accessibilityLabel="Email"

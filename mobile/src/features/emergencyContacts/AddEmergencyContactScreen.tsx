@@ -18,7 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
-import { colors } from '../../theme/colors';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { getEmergencyContactById, useEmergencyContacts } from './contactsStore';
 import {
   RELATIONSHIP_OPTIONS,
@@ -30,7 +30,6 @@ import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -51,7 +50,8 @@ export const AddEmergencyContactScreen: React.FC = () => {
   const navigation = useNavigation<AddContactNavigationProp>();
   const route = useRoute<AddContactRouteProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { addContact, updateContact } = useEmergencyContacts();
 
   const editingId = route.params?.contactId;
@@ -121,7 +121,7 @@ export const AddEmergencyContactScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
@@ -152,7 +152,7 @@ export const AddEmergencyContactScreen: React.FC = () => {
                   onFocus={() => setFocusedField('name')}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Enter full name"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.placeholder}
                   style={[
                     styles.input,
                     focusedField === 'name' && styles.inputFocused,
@@ -199,7 +199,7 @@ export const AddEmergencyContactScreen: React.FC = () => {
                   onFocus={() => setFocusedField('phoneNumber')}
                   onBlur={() => setFocusedField(null)}
                   placeholder="+91 98765 43210"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={colors.placeholder}
                   keyboardType="phone-pad"
                   style={[
                     styles.input,
@@ -222,7 +222,7 @@ export const AddEmergencyContactScreen: React.FC = () => {
                 <Switch
                   value={form.isPrimary}
                   onValueChange={value => updateField('isPrimary', value)}
-                  trackColor={{ false: colors.border, true: '#93C5FD' }}
+                  trackColor={{ false: colors.borderStrong, true: colors.brandTealDark }}
                   thumbColor={form.isPrimary ? colors.primary : colors.surface}
                 />
               </View>

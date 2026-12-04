@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -10,26 +10,27 @@ const BRAND_PRIMARY_DEEP = '#1D4ED8';
 const BASE_WIDTH = 375;
 
 /** Soft page background gradient. */
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#EEF2FF', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.screenGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
 /** Primary action gradient for Book Now. */
-export const CTA_GRADIENT_COLORS = [colors.primary, BRAND_PRIMARY_DEEP, colors.secondary] as const;
+export const CTA_GRADIENT_COLORS = [lightColors.primary, BRAND_PRIMARY_DEEP, lightColors.secondary] as const;
 export const CTA_GRADIENT_START = { x: 0.05, y: 0 };
 export const CTA_GRADIENT_END = { x: 0.95, y: 1 };
 
 /**
  * Builds responsive styles for the Nearby Services screen and cards.
  */
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: 'transparent',
     },
     gradient: {
       flex: 1,
@@ -54,9 +55,9 @@ export const createStyles = (width: number) => {
     mapToggleButton: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#CCFBF1',
+      backgroundColor: colors.brandTealBackground,
       borderWidth: 1.2,
-      borderColor: '#99F6E4',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.35)' : '#99F6E4',
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
       borderRadius: radius.full,
@@ -65,7 +66,7 @@ export const createStyles = (width: number) => {
     mapToggleButtonText: {
       fontSize: fontSizes.xs,
       fontWeight: fontWeights.bold,
-      color: '#0F766E',
+      color: colors.primary,
     },
     locationLabel: {
       ...typography.caption,
@@ -124,14 +125,14 @@ export const createStyles = (width: number) => {
     categoryChip: {
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
     },
     categoryChipSelected: {
       borderColor: colors.primary,
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipSelectedBackground,
     },
     categoryChipText: {
       ...typography.label,
@@ -184,7 +185,7 @@ export const createStyles = (width: number) => {
       width: Math.round(52 * scale),
       height: Math.round(52 * scale),
       borderRadius: Math.round(26 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -213,10 +214,10 @@ export const createStyles = (width: number) => {
       paddingVertical: spacing.xs,
     },
     statusOpen: {
-      backgroundColor: '#DCFCE7',
+      backgroundColor: colors.statusPillBackground,
     },
     statusClosed: {
-      backgroundColor: '#FEE2E2',
+      backgroundColor: colors.dangerSurface,
     },
     statusText: {
       ...typography.caption,
@@ -242,8 +243,8 @@ export const createStyles = (width: number) => {
     statChip: {
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.chipBackground,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
     },
@@ -261,8 +262,8 @@ export const createStyles = (width: number) => {
       minHeight: 46,
       borderRadius: radius.xl,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },

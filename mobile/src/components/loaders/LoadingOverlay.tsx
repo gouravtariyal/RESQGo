@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { useAppTheme } from '../../theme/ThemeContext';
 
 type LoadingOverlayProps = {
   visible: boolean;
@@ -12,6 +12,8 @@ type LoadingOverlayProps = {
  * Avoids Modal stacking issues that can leave screens looking blank.
  */
 export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({ visible }) => {
+  const { colors } = useAppTheme();
+
   if (!visible) {
     return null;
   }
@@ -19,7 +21,7 @@ export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({ visible }) => {
   return (
     <View
       pointerEvents="auto"
-      style={styles.backdrop}
+      style={[styles.backdrop, { backgroundColor: colors.overlay }]}
       accessibilityLabel="Loading">
       <ActivityIndicator size="large" color={colors.primary} />
     </View>

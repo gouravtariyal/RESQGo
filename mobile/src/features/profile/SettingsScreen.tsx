@@ -7,42 +7,36 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '../../components/common/BackButton';
 import { ServerConfigModal } from '../../components/common/ServerConfigModal';
 import { getCurrentServerUrlSync } from '../../config/serverConfig';
-import type { AppStackParamList } from '../../navigation/types';
-import { colors } from '../../theme/colors';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { LANGUAGE_OPTIONS, type AppLanguage } from './data';
 import { useProfileStore } from './profileStore';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
 } from './styles';
 
-type SettingsNavigationProp = NativeStackNavigationProp<AppStackParamList, 'Settings'>;
-
 /**
  * SettingsScreen
  * --------------
- * App preferences screen. Toggles are UI-only for now (local state / in-memory store).
+ * App preferences screen with live theme switching and persisted settings.
  */
 export const SettingsScreen: React.FC = () => {
-  const navigation = useNavigation<SettingsNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { settings, saveSettings } = useProfileStore();
   const [showServerConfig, setShowServerConfig] = useState(false);
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
@@ -65,18 +59,18 @@ export const SettingsScreen: React.FC = () => {
           </View>
 
           <View style={styles.settingsCard}>
-            {/* Dark mode — UI only */}
+            {/* Dark mode */}
             <View style={styles.settingRow}>
               <View style={styles.settingTextWrap}>
                 <Text style={styles.settingTitle}>Dark Mode</Text>
                 <Text style={styles.settingSubtitle}>
-                  Preview toggle only. Theme switching comes later.
+                  Switch between light and dark app theme.
                 </Text>
               </View>
               <Switch
                 value={settings.darkMode}
                 onValueChange={value => saveSettings({ darkMode: value })}
-                trackColor={{ false: colors.border, true: '#93C5FD' }}
+                trackColor={{ false: colors.borderStrong, true: colors.brandTealDark }}
                 thumbColor={settings.darkMode ? colors.primary : colors.surface}
                 accessibilityLabel="Dark mode toggle"
               />
@@ -125,7 +119,7 @@ export const SettingsScreen: React.FC = () => {
               <Switch
                 value={settings.notificationsEnabled}
                 onValueChange={value => saveSettings({ notificationsEnabled: value })}
-                trackColor={{ false: colors.border, true: '#93C5FD' }}
+                trackColor={{ false: colors.borderStrong, true: colors.brandTealDark }}
                 thumbColor={
                   settings.notificationsEnabled ? colors.primary : colors.surface
                 }

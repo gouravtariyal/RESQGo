@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { createStyles } from './styles';
 import type { Vehicle } from './types';
 
@@ -24,7 +25,8 @@ type VehicleCardProps = {
 export const VehicleCard: React.FC<VehicleCardProps> = memo(
   ({ vehicle, index = 0, expanded = false, onToggleDetails, onEdit, onDelete }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
     const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
 
     // Gentle entrance animation so the list feels polished.
@@ -170,7 +172,8 @@ type DetailRowProps = {
 
 const DetailRow: React.FC<DetailRowProps> = ({ label, value }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   return (
     <View style={styles.detailRow}>

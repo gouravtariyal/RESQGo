@@ -215,6 +215,12 @@ export const createStyles = (width: number, height: number) => {
     primaryButtonDisabled: {
       opacity: 0.6,
     },
+    errorText: {
+      fontSize: 12,
+      color: colors.error,
+      marginTop: 4,
+      paddingHorizontal: spacing.md,
+    },
     primaryGradient: {
       height: 52,
       borderRadius: radius.full,

@@ -1,19 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  Pressable,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
 import { BackButton } from '../../components/common/BackButton';
-import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { ChatBubble } from './ChatBubble';
 import {
   INITIAL_MESSAGES,
@@ -22,16 +19,10 @@ import {
 } from './data';
 import { MessageInput } from './MessageInput';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
 } from './styles';
-
-type AssistantNavigationProp = NativeStackNavigationProp<
-  AppStackParamList,
-  'AIAssistant'
->;
 
 /**
  * AssistantScreen
@@ -40,9 +31,9 @@ type AssistantNavigationProp = NativeStackNavigationProp<
  * Messages stay in component state until a real assistant backend is added.
  */
 export const AssistantScreen: React.FC = () => {
-  const navigation = useNavigation<AssistantNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [draft, setDraft] = useState('');
@@ -110,7 +101,7 @@ export const AssistantScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

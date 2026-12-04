@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
@@ -25,7 +26,8 @@ type MessageInputProps = {
 export const MessageInput: React.FC<MessageInputProps> = memo(
   ({ value, onChangeText, onSend, disabled = false }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
     const canSend = value.trim().length > 0 && !disabled;
 
@@ -36,7 +38,7 @@ export const MessageInput: React.FC<MessageInputProps> = memo(
             value={value}
             onChangeText={onChangeText}
             placeholder="Ask RESQGo AI for help..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.placeholder}
             style={styles.input}
             multiline
             maxLength={500}

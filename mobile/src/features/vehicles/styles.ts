@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -10,26 +10,27 @@ const BRAND_PRIMARY_DEEP = '#1D4ED8';
 const BASE_WIDTH = 375;
 
 /** Soft page background gradient. */
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#EEF2FF', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.screenGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
 /** Floating action / save button gradient. */
-export const CTA_GRADIENT_COLORS = [colors.primary, BRAND_PRIMARY_DEEP, colors.secondary] as const;
+export const CTA_GRADIENT_COLORS = [lightColors.primary, BRAND_PRIMARY_DEEP, lightColors.secondary] as const;
 export const CTA_GRADIENT_START = { x: 0.05, y: 0 };
 export const CTA_GRADIENT_END = { x: 0.95, y: 1 };
 
 /**
  * Builds responsive styles for the Vehicles feature screens and cards.
  */
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: 'transparent',
     },
     gradient: {
       flex: 1,
@@ -148,7 +149,7 @@ export const createStyles = (width: number) => {
       width: Math.round(56 * scale),
       height: Math.round(56 * scale),
       borderRadius: Math.round(28 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -177,10 +178,10 @@ export const createStyles = (width: number) => {
       marginTop: spacing.lg,
     },
     metaChip: {
-      backgroundColor: colors.background,
+      backgroundColor: colors.chipBackground,
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.borderStrong,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
     },
@@ -220,19 +221,19 @@ export const createStyles = (width: number) => {
       minHeight: 42,
       borderRadius: radius.xl,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: spacing.sm,
     },
     actionButtonPrimary: {
-      borderColor: '#BFDBFE',
-      backgroundColor: '#EFF6FF',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.4)' : '#BFDBFE',
+      backgroundColor: colors.chipSelectedBackground,
     },
     actionButtonDanger: {
-      borderColor: '#FECACA',
-      backgroundColor: '#FEF2F2',
+      borderColor: isDark ? 'rgba(239, 68, 68, 0.4)' : '#FECACA',
+      backgroundColor: colors.dangerSurface,
     },
     actionButtonText: {
       ...typography.caption,
@@ -263,12 +264,12 @@ export const createStyles = (width: number) => {
       fontSize: 13,
     },
     evTag: {
-      backgroundColor: '#CCFBF1',
+      backgroundColor: colors.brandTealBackground,
       borderColor: '#14B8A6',
       borderWidth: 1,
     },
     evTagText: {
-      color: '#0F766E',
+      color: colors.primary,
       fontWeight: fontWeights.bold,
     },
 
@@ -333,8 +334,8 @@ export const createStyles = (width: number) => {
       minHeight: 52,
       borderRadius: radius.xl,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.inputBackground,
       paddingHorizontal: spacing.lg,
       ...typography.body,
       color: colors.textPrimary,
@@ -358,14 +359,14 @@ export const createStyles = (width: number) => {
     fuelChip: {
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.chipBackground,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
     },
     fuelChipSelected: {
       borderColor: colors.primary,
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipSelectedBackground,
     },
     fuelChipText: {
       ...typography.label,

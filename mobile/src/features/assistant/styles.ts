@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -10,27 +10,28 @@ const BRAND_PRIMARY_DEEP = '#1D4ED8';
 const BASE_WIDTH = 375;
 
 /** Soft page background gradient. */
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#EEF2FF', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.screenGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
 /** Send button gradient. */
-export const CTA_GRADIENT_COLORS = [colors.primary, BRAND_PRIMARY_DEEP] as const;
+export const CTA_GRADIENT_COLORS = [lightColors.primary, BRAND_PRIMARY_DEEP] as const;
 export const CTA_GRADIENT_START = { x: 0, y: 0 };
 export const CTA_GRADIENT_END = { x: 1, y: 1 };
 
 /**
  * Builds responsive styles for the AI Assistant chat experience.
  */
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.05));
   const bubbleMaxWidth = Math.round(width * 0.78);
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: 'transparent',
     },
     gradient: {
       flex: 1,
@@ -49,7 +50,7 @@ export const createStyles = (width: number) => {
       gap: spacing.md,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
-      backgroundColor: 'rgba(248, 250, 252, 0.92)',
+      backgroundColor: colors.headerGlass,
     },
     backButton: {
       width: 40,
@@ -71,9 +72,9 @@ export const createStyles = (width: number) => {
       width: Math.round(44 * scale),
       height: Math.round(44 * scale),
       borderRadius: Math.round(22 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.brandTealBackground,
       borderWidth: 1,
-      borderColor: '#BFDBFE',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.35)' : '#BFDBFE',
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -156,7 +157,7 @@ export const createStyles = (width: number) => {
       marginTop: spacing.xs,
     },
     timestampUser: {
-      color: 'rgba(255, 255, 255, 0.8)',
+      color: isDark ? 'rgba(4, 47, 46, 0.75)' : 'rgba(255, 255, 255, 0.8)',
       textAlign: 'right',
     },
     timestampAi: {
@@ -182,8 +183,8 @@ export const createStyles = (width: number) => {
       maxHeight: 120,
       borderRadius: radius['2xl'],
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.inputBackground,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.md,
       justifyContent: 'center',

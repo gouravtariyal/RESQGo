@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { ContactCard } from './ContactCard';
 import { useEmergencyContacts } from './contactsStore';
 import type { EmergencyContact } from './data';
@@ -21,7 +22,6 @@ import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -40,7 +40,8 @@ type EmergencyContactsNavigationProp = NativeStackNavigationProp<
 export const EmergencyContactsScreen: React.FC = () => {
   const navigation = useNavigation<EmergencyContactsNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { contacts, deleteContact } = useEmergencyContacts();
 
   const handleCall = useCallback((contact: EmergencyContact) => {
@@ -101,7 +102,7 @@ export const EmergencyContactsScreen: React.FC = () => {
         </View>
       </View>
     ),
-    [navigation, styles],
+    [styles],
   );
 
   const listEmpty = useMemo(
@@ -118,7 +119,7 @@ export const EmergencyContactsScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

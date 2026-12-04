@@ -13,6 +13,7 @@ import type {
   RootStackParamList,
 } from '../../navigation/types';
 import { logout as logoutAuthSession } from '../../services/authService';
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   PROFILE_MENU_ITEMS,
   type ProfileMenuItem,
@@ -21,7 +22,6 @@ import { MenuItem } from './MenuItem';
 import { ProfileCard } from './ProfileCard';
 import { useProfileStore } from './profileStore';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -70,7 +70,8 @@ const resetRootToLogin = (navigation: ProfileNavigationProp) => {
 export const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { profile } = useProfileStore();
 
   /**
@@ -138,7 +139,7 @@ export const ProfileScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

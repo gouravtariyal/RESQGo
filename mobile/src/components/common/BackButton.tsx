@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
+import { useAppTheme } from '../../theme/ThemeContext';
+
 type BackButtonProps = {
   onPress?: () => void;
   color?: string;
@@ -19,12 +21,14 @@ type BackButtonProps = {
  */
 export const BackButton: React.FC<BackButtonProps> = ({
   onPress,
-  color = '#0F172A',
+  color,
   style,
   variant = 'circle',
   size = 22,
 }) => {
   const navigation = useNavigation();
+  const { colors } = useAppTheme();
+  const iconColor = color ?? colors.textPrimary;
 
   const handlePress = () => {
     if (onPress) {
@@ -41,13 +45,16 @@ export const BackButton: React.FC<BackButtonProps> = ({
       accessibilityLabel="Go back"
       hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       style={({ pressed }) => [
-        variant === 'circle' && styles.circle,
+        variant === 'circle' && [
+          styles.circle,
+          { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+        ],
         variant === 'glass' && styles.glass,
         variant === 'ghost' && styles.ghost,
         pressed && styles.pressed,
         style,
       ]}>
-      <Ionicons name="arrow-back" size={size} color={color} />
+      <Ionicons name="arrow-back" size={size} color={iconColor} />
     </Pressable>
   );
 };

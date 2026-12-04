@@ -22,11 +22,13 @@ import {
   DEFAULT_DEV_HOST,
   DEV_LOCAL_PRESET_LABEL,
   INPUT_VERTICAL_PADDING_COMPACT,
+  IS_ANDROID,
 } from '../../platform/platformConfig';
 import { palette } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { fontSizes, fontWeights } from '../../theme/typography';
 import { AppKeyboardAvoidingView } from './AppKeyboardAvoidingView';
 
@@ -41,6 +43,7 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
   onClose,
   onSaved,
 }) => {
+  const { colors } = useAppTheme();
   const [urlInput, setUrlInput] = useState('');
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{
@@ -97,15 +100,21 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
       animationType="fade"
       onRequestClose={onClose}>
       <AppKeyboardAvoidingView style={styles.backdrop}>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.headerIconWrap}>
-              <Ionicons name="server" size={20} color={palette.teal600} />
+            <View
+              style={[
+                styles.headerIconWrap,
+                { backgroundColor: colors.brandTealBackground },
+              ]}>
+              <Ionicons name="server" size={20} color={colors.primary} />
             </View>
             <View style={styles.headerTextWrap}>
-              <Text style={styles.title}>Server Configuration</Text>
-              <Text style={styles.subtitle}>
+              <Text style={[styles.title, { color: colors.textPrimary }]}>
+                Server Configuration
+              </Text>
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
                 Configure the backend API URL for this device/build.
               </Text>
             </View>
@@ -114,55 +123,100 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Close"
               style={styles.closeButton}>
-              <Ionicons name="close" size={20} color="#64748B" />
+              <Ionicons name="close" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
 
           {/* Current URL indicator */}
-          <View style={styles.statusBox}>
-            <Text style={styles.statusLabel}>Active Endpoint:</Text>
-            <Text style={styles.statusValue} numberOfLines={1}>
+          <View
+            style={[
+              styles.statusBox,
+              { backgroundColor: colors.inputBackground, borderColor: colors.borderStrong },
+            ]}>
+            <Text style={[styles.statusLabel, { color: colors.textSecondary }]}>
+              Active Endpoint:
+            </Text>
+            <Text
+              style={[styles.statusValue, { color: colors.primary }]}
+              numberOfLines={1}>
               {getCurrentServerUrlSync()}
             </Text>
           </View>
 
           {/* Input field */}
           <View style={styles.inputSection}>
-            <Text style={styles.inputLabel}>Backend IP or URL</Text>
+            <Text style={[styles.inputLabel, { color: colors.textPrimary }]}>
+              Backend IP or URL
+            </Text>
             <TextInput
               value={urlInput}
               onChangeText={text => {
                 setUrlInput(text);
                 setTestResult(null);
               }}
-              placeholder="e.g. 172.16.0.60 or http://172.16.0.60:5000"
-              placeholderTextColor="#94A3B8"
+              placeholder="e.g. 192.168.0.162 or http://192.168.0.162:5000"
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
-              style={styles.textInput}
+              style={[
+                styles.textInput,
+                {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.borderStrong,
+                  color: colors.textPrimary,
+                },
+              ]}
             />
           </View>
 
           {/* Quick Preset Buttons */}
           <View style={styles.presetSection}>
-            <Text style={styles.presetLabel}>Quick Presets:</Text>
+            <Text style={[styles.presetLabel, { color: colors.textSecondary }]}>
+              Quick Presets:
+            </Text>
             <View style={styles.presetRow}>
               <Pressable
                 onPress={() => handlePresetSelect(DEFAULT_DEV_HOST)}
-                style={styles.presetChip}>
-                <Text style={styles.presetChipText}>{DEV_LOCAL_PRESET_LABEL}</Text>
+                style={[
+                  styles.presetChip,
+                  { backgroundColor: colors.chipBackground, borderColor: colors.borderStrong },
+                ]}>
+                <Text style={[styles.presetChipText, { color: colors.textPrimary }]}>
+                  {DEV_LOCAL_PRESET_LABEL}
+                </Text>
               </Pressable>
+              {IS_ANDROID && (
+                <Pressable
+                  onPress={() => handlePresetSelect('localhost')}
+                  style={[
+                    styles.presetChip,
+                    { backgroundColor: colors.chipBackground, borderColor: colors.borderStrong },
+                  ]}>
+                  <Text style={[styles.presetChipText, { color: colors.textPrimary }]}>
+                    USB (localhost)
+                  </Text>
+                </Pressable>
+              )}
               {DEV_MACHINE_LAN_IP.trim().length > 0 && (
                 <Pressable
                   onPress={() => handlePresetSelect(DEV_MACHINE_LAN_IP)}
-                  style={styles.presetChip}>
-                  <Text style={styles.presetChipText}>Host PC ({DEV_MACHINE_LAN_IP})</Text>
+                  style={[
+                    styles.presetChip,
+                    { backgroundColor: colors.chipBackground, borderColor: colors.borderStrong },
+                  ]}>
+                  <Text style={[styles.presetChipText, { color: colors.textPrimary }]}>
+                    Host PC ({DEV_MACHINE_LAN_IP})
+                  </Text>
                 </Pressable>
               )}
               <Pressable
                 onPress={handleReset}
-                style={[styles.presetChip, styles.presetChipReset]}>
+                style={[
+                  styles.presetChip,
+                  styles.presetChipReset,
+                  { backgroundColor: colors.dangerSurface, borderColor: colors.error },
+                ]}>
                 <Text style={[styles.presetChipText, styles.presetChipResetText]}>Reset</Text>
               </Pressable>
             </View>

@@ -17,11 +17,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppKeyboardAvoidingView } from '../../components/common/AppKeyboardAvoidingView';
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -49,7 +49,8 @@ export const AddVehicleScreen: React.FC = () => {
   const navigation = useNavigation<AddVehicleNavigationProp>();
   const route = useRoute<AddVehicleRouteProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { addVehicle, updateVehicle } = useVehicles();
 
   const editingVehicleId = route.params?.vehicleId;
@@ -140,7 +141,7 @@ export const AddVehicleScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
@@ -346,7 +347,8 @@ const FormField: React.FC<FormFieldProps> = ({
   onChangeText,
 }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   return (
     <View style={styles.fieldGroup}>
@@ -357,7 +359,7 @@ const FormField: React.FC<FormFieldProps> = ({
         onFocus={onFocus}
         onBlur={onBlur}
         placeholder={placeholder}
-        placeholderTextColor="#9CA3AF"
+        placeholderTextColor={colors.placeholder}
         autoCapitalize={autoCapitalize}
         keyboardType={keyboardType}
         maxLength={maxLength}

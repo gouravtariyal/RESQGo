@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import type { UserProfile } from './data';
 import { createStyles } from './styles';
 
@@ -15,7 +16,8 @@ type ProfileCardProps = {
  */
 export const ProfileCard: React.FC<ProfileCardProps> = memo(({ profile }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   return (
     <View style={styles.profileCard}>

@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
@@ -24,7 +25,8 @@ type ServiceCardProps = {
 export const ServiceCard: React.FC<ServiceCardProps> = memo(
   ({ service, onCall, onBook }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
     const isOpen = service.status === 'Open';
 
     return (

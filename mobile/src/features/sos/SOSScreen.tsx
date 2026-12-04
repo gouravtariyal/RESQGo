@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   DUMMY_LOCATION,
   EMERGENCY_CONTACTS,
@@ -23,7 +24,6 @@ import {
 } from './data';
 import { EmergencyContactCard } from './EmergencyContactCard';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   SOS_GRADIENT_COLORS,
@@ -41,9 +41,12 @@ type SOSNavigationProp = NativeStackNavigationProp<AppStackParamList, 'Emergency
  * The SOS button must be pressed and held for 3 seconds before activation.
  */
 export const SOSScreen: React.FC = () => {
-  const navigation = useNavigation<SOSNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
+  const sosGradientColors = isDark
+    ? (['#0B1120', '#2D1017', '#0B1120'] as const)
+    : ([colors.background, '#FEF2F2', colors.background] as const);
 
   const [isActivated, setIsActivated] = useState(false);
   const [isHolding, setIsHolding] = useState(false);
@@ -144,7 +147,7 @@ export const SOSScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...sosGradientColors]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

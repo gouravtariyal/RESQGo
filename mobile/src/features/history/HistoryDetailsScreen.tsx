@@ -8,9 +8,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { formatAmount, getHistoryById } from './data';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -35,7 +35,8 @@ type DetailRowProps = {
  */
 const DetailRow: React.FC<DetailRowProps> = ({ label, value, strong = false }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   return (
     <View style={styles.detailBlock}>
@@ -54,13 +55,14 @@ export const HistoryDetailsScreen: React.FC = () => {
   const navigation = useNavigation<HistoryDetailsNavigationProp>();
   const route = useRoute<HistoryDetailsRouteProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const item = getHistoryById(route.params.historyId);
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

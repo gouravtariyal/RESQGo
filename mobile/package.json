@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
+    "adb:reverse": "adb reverse tcp:5000 tcp:5000 && adb reverse tcp:8081 tcp:8081",
     "ios": "react-native run-ios",
     "pod-install": "cd ios && bundle exec pod install",
     "clean:ios": "rm -rf ios/build ios/Pods ios/Podfile.lock",

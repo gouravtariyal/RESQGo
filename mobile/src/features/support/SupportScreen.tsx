@@ -8,28 +8,21 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '../../components/common/BackButton';
-import type { AppStackParamList, AuthStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { BUSINESS_HOURS, DUMMY_FAQS, SUPPORT_CHANNELS } from './data';
 import { FAQCard } from './FAQCard';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
 } from './styles';
-
-type SupportNavigationProp =
-  | NativeStackNavigationProp<AppStackParamList, 'Support'>
-  | NativeStackNavigationProp<AuthStackParamList, 'Support'>;
 
 /**
  * SupportScreen
@@ -37,9 +30,9 @@ type SupportNavigationProp =
  * Help center with searchable FAQs and dummy support channels.
  */
 export const SupportScreen: React.FC = () => {
-  const navigation = useNavigation<SupportNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(DUMMY_FAQS[0]?.id ?? null);
@@ -68,7 +61,7 @@ export const SupportScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
@@ -95,7 +88,7 @@ export const SupportScreen: React.FC = () => {
               value={query}
               onChangeText={setQuery}
               placeholder="Search FAQs"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={colors.placeholder}
               style={styles.searchInput}
               accessibilityLabel="Search FAQs"
             />

@@ -20,7 +20,6 @@ import { AppStatusBar } from '../../components/common/AppStatusBar';
 import { LoadingOverlay } from '../../components/loaders/LoadingOverlay';
 import { AuthHeroGraphic } from '../../components/common/AuthHeroGraphic';
 import { ServerConfigModal } from '../../components/common/ServerConfigModal';
-import { getCurrentServerUrlSync } from '../../config/serverConfig';
 import { APPLE_SIGNIN_STATUS_MESSAGE } from '../../platform/platformConfig';
 import type {
   AuthStackParamList,
@@ -72,20 +71,7 @@ export const LoginScreen: React.FC = () => {
   const [showValidationState, setShowValidationState] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showServerConfig, setShowServerConfig] = useState(false);
-
-  const handleNetworkError = useCallback((errorMessage: string) => {
-    Alert.alert(
-      'Unable to reach server',
-      `${errorMessage}\n\nEndpoint: ${getCurrentServerUrlSync()}\n\nMake sure your backend is running or update the server address.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Configure Server',
-          onPress: () => setShowServerConfig(true),
-        },
-      ],
-    );
-  }, []);
+  const [networkError, setNetworkError] = useState<string | null>(null);
 
   useEffect(() => {
     if (route.params?.phoneNumber) {
@@ -102,9 +88,11 @@ export const LoginScreen: React.FC = () => {
     const digitsOnly = value.replace(/\D/g, '').slice(0, MAX_PHONE_DIGITS);
     setMobileNumber(digitsOnly);
     setShowValidationState(digitsOnly.length > 0);
+    setNetworkError(null);
   }, []);
 
   const handleContinue = useCallback(async () => {
+    setNetworkError(null);
     if (!mobileNumber) {
       Alert.alert('Please enter your mobile number');
       setShowValidationState(true);
@@ -162,7 +150,7 @@ export const LoginScreen: React.FC = () => {
           errorMessage.toLowerCase().includes('timed out');
 
         if (isNetwork) {
-          handleNetworkError(errorMessage);
+          setNetworkError(errorMessage);
         } else {
           Alert.alert('Login failed', errorMessage);
         }
@@ -221,14 +209,14 @@ export const LoginScreen: React.FC = () => {
         errorMessage.toLowerCase().includes('timed out');
 
       if (isNetwork) {
-        handleNetworkError(errorMessage);
+        setNetworkError(errorMessage);
       } else {
         Alert.alert('Unable to continue', errorMessage);
       }
     } finally {
       setIsLoading(false);
     }
-  }, [handleNetworkError, isPhoneValid, loginMode, mobileNumber, navigation, password]);
+  }, [isPhoneValid, loginMode, mobileNumber, navigation, password]);
 
   const handleGoogleContinue = useCallback(async () => {
     try {
@@ -486,6 +474,10 @@ export const LoginScreen: React.FC = () => {
                       <Text style={styles.forgotPasswordText}>Need Help?</Text>
                     </Pressable>
                   </View>
+
+                  {networkError ? (
+                    <Text style={styles.errorText}>{networkError}</Text>
+                  ) : null}
 
                   {/* Primary Login / Continue Button */}
                   <Pressable

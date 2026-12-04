@@ -2,8 +2,10 @@
  * RESQGo design system — public theme exports.
  */
 
-export { colors, palette } from './colors';
-export type { ColorToken, Colors, Palette } from './colors';
+export { colors, darkColors, getThemeColors, lightColors, palette } from './colors';
+export type { ColorToken, Colors, Palette, ThemeColors } from './colors';
+export { ThemeProvider, useAppTheme } from './ThemeContext';
+export type { AppThemeContextValue } from './ThemeContext';
 
 export { spacing } from './spacing';
 export type { Spacing, SpacingToken } from './spacing';

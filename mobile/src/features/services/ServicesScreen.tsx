@@ -18,10 +18,10 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { DUMMY_SERVICES } from './data';
 import { ServiceCard } from './ServiceCard';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -45,7 +45,8 @@ type ServicesNavigationProp = NativeStackNavigationProp<
 export const ServicesScreen: React.FC = () => {
   const navigation = useNavigation<ServicesNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory>('All');
@@ -129,7 +130,7 @@ export const ServicesScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Switch to live map view"
             style={styles.mapToggleButton}>
-            <Ionicons name="map" size={15} color="#0D9488" />
+            <Ionicons name="map" size={15} color={colors.primary} />
             <Text style={styles.mapToggleButtonText}>Map</Text>
           </Pressable>
         </View>
@@ -145,7 +146,7 @@ export const ServicesScreen: React.FC = () => {
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search mechanics, fuel, EV..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.placeholder}
             style={styles.searchInput}
             accessibilityLabel="Search nearby services"
             returnKeyType="search"
@@ -184,8 +185,9 @@ export const ServicesScreen: React.FC = () => {
       </View>
     ),
     [
+      colors.placeholder,
+      colors.primary,
       handleOpenMap,
-      navigation,
       searchQuery,
       selectedCategory,
       styles.categoriesContent,
@@ -222,7 +224,7 @@ export const ServicesScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

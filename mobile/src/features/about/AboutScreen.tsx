@@ -9,23 +9,18 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '../../components/common/BackButton';
-import type { AppStackParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
 } from './styles';
-
-type AboutNavigationProp = NativeStackNavigationProp<AppStackParamList, 'About'>;
 
 const SOCIAL_LINKS = [
   { id: 'website', label: 'Website', url: 'https://resqgo.app' },
@@ -40,9 +35,9 @@ const SOCIAL_LINKS = [
  * App information, mission, social links, and share/rate actions.
  */
 export const AboutScreen: React.FC = () => {
-  const navigation = useNavigation<AboutNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const openLink = async (url: string) => {
     const canOpen = await Linking.canOpenURL(url);
@@ -67,7 +62,7 @@ export const AboutScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

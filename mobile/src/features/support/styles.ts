@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -9,20 +9,21 @@ import { fontSizes, fontWeights, typography } from '../../theme/typography';
 const BRAND_PRIMARY_DEEP = '#1D4ED8';
 const BASE_WIDTH = 375;
 
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#EEF2FF', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.screenGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
-export const CTA_GRADIENT_COLORS = [colors.primary, BRAND_PRIMARY_DEEP] as const;
+export const CTA_GRADIENT_COLORS = [lightColors.primary, BRAND_PRIMARY_DEEP] as const;
 export const CTA_GRADIENT_START = { x: 0, y: 0 };
 export const CTA_GRADIENT_END = { x: 1, y: 1 };
 
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: colors.background },
+    safeArea: { flex: 1, backgroundColor: 'transparent' },
     gradient: { flex: 1 },
     scrollContent: {
       paddingHorizontal: horizontalPadding,
@@ -134,7 +135,7 @@ export const createStyles = (width: number) => {
       width: Math.round(44 * scale),
       height: Math.round(44 * scale),
       borderRadius: Math.round(22 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -168,10 +169,10 @@ export const createStyles = (width: number) => {
       color: colors.textOnPrimary,
     },
     hoursCard: {
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipSelectedBackground,
       borderRadius: radius['2xl'],
       borderWidth: 1,
-      borderColor: '#BFDBFE',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.35)' : '#BFDBFE',
       padding: spacing.lg,
     },
     hoursText: {

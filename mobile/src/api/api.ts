@@ -24,7 +24,8 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use(async config => {
-  // Dynamically ensure request uses the active server URL
+  // Ensure any saved custom server URL is restored before sending the request
+  await initializeServerUrl();
   config.baseURL = getCurrentServerUrlSync();
 
   try {

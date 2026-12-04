@@ -16,6 +16,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AppStackParamList, BottomTabParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   DUMMY_HISTORY,
   HISTORY_FILTERS,
@@ -24,7 +25,6 @@ import {
 } from './data';
 import { HistoryCard } from './HistoryCard';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -43,7 +43,8 @@ type HistoryNavigationProp = CompositeNavigationProp<
 export const HistoryScreen: React.FC = () => {
   const navigation = useNavigation<HistoryNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<HistoryFilter>('All');
@@ -94,7 +95,7 @@ export const HistoryScreen: React.FC = () => {
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search by service, provider, or booking ID"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.placeholder}
             style={styles.searchInput}
             accessibilityLabel="Search service history"
             returnKeyType="search"
@@ -132,6 +133,7 @@ export const HistoryScreen: React.FC = () => {
       </View>
     ),
     [
+      colors.placeholder,
       searchQuery,
       selectedFilter,
       styles.filterChip,
@@ -170,7 +172,7 @@ export const HistoryScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

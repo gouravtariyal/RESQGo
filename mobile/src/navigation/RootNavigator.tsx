@@ -1,41 +1,48 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useMemo } from 'react';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppStatusBar } from '../components/common/AppStatusBar';
 import { SplashScreen } from '../features/splash/SplashScreen';
+import { ThemeProvider, useAppTheme } from '../theme/ThemeContext';
 import { AppNavigator } from './AppNavigator';
 import { AuthNavigator } from './AuthNavigator';
 import type { RootStackParamList } from './types';
 
-/**
- * RootNavigator
- * -------------
- * Top-level navigation container for RESQGo.
- *
- * Flow:
- *   Splash → check Firebase auth().currentUser
- *     → App (Bottom Tabs → Home) when logged in
- *     → Auth (Onboarding → Login → OTP) when logged out
- *
- * Responsibilities:
- * - Wrap the tree in SafeAreaProvider + NavigationContainer
- * - Host the root native stack that switches major app phases
- * - Remain agnostic of feature UI (screens live under features/)
- *
- * Scalability:
- * - Auth changes stay in AuthNavigator
- * - Product modules stay in AppNavigator / BottomTabNavigator
- * - Session/bootstrap logic can later decide initialRouteName (Splash vs App)
- */
 export type { RootStackParamList };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export const RootNavigator: React.FC = () => {
+const RootNavigatorContent: React.FC = () => {
+  const { isDark, colors } = useAppTheme();
+
+  const navigationTheme = useMemo(
+    () => ({
+      ...(isDark ? DarkTheme : DefaultTheme),
+      colors: {
+        ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
+        primary: colors.primary,
+        background: colors.background,
+        card: colors.surface,
+        text: colors.textPrimary,
+        border: colors.border,
+      },
+    }),
+    [colors, isDark],
+  );
+
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
+      <AppStatusBar
+        barStyle={colors.statusBarStyle}
+        backgroundColor={colors.statusBarBackground}
+      />
+      <NavigationContainer theme={navigationTheme}>
         <Stack.Navigator
           initialRouteName="Splash"
           screenOptions={{
@@ -48,6 +55,14 @@ export const RootNavigator: React.FC = () => {
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
+  );
+};
+
+export const RootNavigator: React.FC = () => {
+  return (
+    <ThemeProvider>
+      <RootNavigatorContent />
+    </ThemeProvider>
   );
 };
 

@@ -1,5 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
+import { STORAGE_KEYS } from '../../utils/storageKeys';
 import {
   DEFAULT_PROFILE,
   DEFAULT_SETTINGS,
@@ -8,11 +10,11 @@ import {
 } from './data';
 
 /**
- * Tiny in-memory store for profile + settings.
- * Keeps screens in sync without a backend for now.
+ * Shared profile + settings store with AsyncStorage persistence for app settings.
  */
 let profile: UserProfile = { ...DEFAULT_PROFILE };
 let settings: AppSettings = { ...DEFAULT_SETTINGS };
+let settingsInitialized = false;
 const listeners = new Set<() => void>();
 
 const notify = () => {
@@ -22,6 +24,27 @@ const notify = () => {
 export const getProfile = () => profile;
 export const getSettings = () => settings;
 
+export const initializeProfileStore = async (): Promise<void> => {
+  if (settingsInitialized) {
+    return;
+  }
+
+  settingsInitialized = true;
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEYS.APP_SETTINGS);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AppSettings>;
+      settings = {
+        ...DEFAULT_SETTINGS,
+        ...parsed,
+      };
+      notify();
+    }
+  } catch (error) {
+    console.warn('[profileStore] Failed to load app settings', error);
+  }
+};
+
 export const updateProfile = (next: Partial<UserProfile>) => {
   profile = { ...profile, ...next };
   notify();
@@ -30,6 +53,12 @@ export const updateProfile = (next: Partial<UserProfile>) => {
 export const updateSettings = (next: Partial<AppSettings>) => {
   settings = { ...settings, ...next };
   notify();
+
+  AsyncStorage.setItem(STORAGE_KEYS.APP_SETTINGS, JSON.stringify(settings)).catch(
+    error => {
+      console.warn('[profileStore] Failed to persist app settings', error);
+    },
+  );
 };
 
 /**
@@ -46,6 +75,7 @@ export const useProfileStore = () => {
     };
 
     listeners.add(refresh);
+    initializeProfileStore().catch(() => {});
 
     return () => {
       listeners.delete(refresh);

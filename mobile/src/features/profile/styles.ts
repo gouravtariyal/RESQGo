@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -10,26 +10,26 @@ const BRAND_PRIMARY_DEEP = '#1D4ED8';
 const BASE_WIDTH = 375;
 
 /** Soft page background gradient. */
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#EEF2FF', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.screenGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
 /** Primary CTA gradient. */
-export const CTA_GRADIENT_COLORS = [colors.primary, BRAND_PRIMARY_DEEP] as const;
+export const CTA_GRADIENT_COLORS = [lightColors.primary, BRAND_PRIMARY_DEEP] as const;
 export const CTA_GRADIENT_START = { x: 0, y: 0 };
 export const CTA_GRADIENT_END = { x: 1, y: 1 };
 
 /**
  * Builds responsive styles for Profile, Edit Profile, and Settings screens.
  */
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
 
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: 'transparent',
     },
     gradient: {
       flex: 1,
@@ -101,9 +101,9 @@ export const createStyles = (width: number) => {
       width: Math.round(88 * scale),
       height: Math.round(88 * scale),
       borderRadius: Math.round(44 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.brandTealBackground,
       borderWidth: 2,
-      borderColor: '#BFDBFE',
+      borderColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: spacing.lg,
@@ -168,12 +168,12 @@ export const createStyles = (width: number) => {
       width: Math.round(40 * scale),
       height: Math.round(40 * scale),
       borderRadius: Math.round(20 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },
     menuIconWrapDanger: {
-      backgroundColor: '#FEF2F2',
+      backgroundColor: colors.dangerSurface,
     },
     menuIcon: {
       fontSize: Math.round(18 * scale),
@@ -231,14 +231,14 @@ export const createStyles = (width: number) => {
     languageChip: {
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.chipBackground,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
     },
     languageChipSelected: {
       borderColor: colors.primary,
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipSelectedBackground,
     },
     languageChipText: {
       ...typography.label,
@@ -252,7 +252,7 @@ export const createStyles = (width: number) => {
       borderRadius: radius.full,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
-      backgroundColor: '#DCFCE7',
+      backgroundColor: colors.statusPillBackground,
     },
     statusPillText: {
       ...typography.caption,
@@ -281,8 +281,8 @@ export const createStyles = (width: number) => {
       minHeight: 52,
       borderRadius: radius.xl,
       borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.inputBackground,
       paddingHorizontal: spacing.lg,
       ...typography.body,
       color: colors.textPrimary,

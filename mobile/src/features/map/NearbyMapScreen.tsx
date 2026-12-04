@@ -31,6 +31,7 @@ import { BackButton } from '../../components/common/BackButton';
 import type { AppStackParamList } from '../../navigation/types';
 import { getMapsDirectionsUrl, getMapsFallbackUrl } from '../../platform/platformConfig';
 import { palette } from '../../theme/colors';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { NEARBY_MAP_PLACES, USER_CURRENT_LOCATION } from './data';
 import { createStyles } from './styles';
 import type { MapCategory, MapPlace } from './types';
@@ -50,7 +51,11 @@ export const NearbyMapScreen: React.FC = () => {
   const navigation = useNavigation<MapScreenNavigationProp>();
   const route = useRoute<MapScreenRouteProp>();
   const { width, height } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width, height), [width, height]);
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(
+    () => createStyles(width, height, colors),
+    [colors, height, width],
+  );
 
   // Initial category from route params (e.g. from Home quick actions)
   const initialCategory: MapCategory = route.params?.category ?? 'all';
@@ -65,7 +70,7 @@ export const NearbyMapScreen: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
-  const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [, setZoomLevel] = useState<number>(1);
 
   // Radar animation for user's beacon
   const radarAnim = useRef(new Animated.Value(0)).current;
@@ -172,7 +177,11 @@ export const NearbyMapScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <AppStatusBar barStyle="dark-content" backgroundColor="#F8FAFC" translucent={false} />
+      <AppStatusBar
+        barStyle={colors.statusBarStyle}
+        backgroundColor={colors.background}
+        translucent={false}
+      />
 
       {/* --- Floating Top Bar: Back, Search, View Toggle, and Filter Tabs --- */}
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.topOverlay} pointerEvents="box-none">
@@ -193,7 +202,7 @@ export const NearbyMapScreen: React.FC = () => {
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search petrol pump, garage, area..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.placeholder}
               style={styles.searchInput}
             />
             {searchQuery.length > 0 && (
@@ -265,17 +274,17 @@ export const NearbyMapScreen: React.FC = () => {
             style={styles.svgMap}>
             <Defs>
               <LinearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.85" />
-                <Stop offset="100%" stopColor="#7DD3FC" stopOpacity="0.95" />
+                <Stop offset="0%" stopColor={isDark ? '#0C4A6E' : '#BAE6FD'} stopOpacity="0.85" />
+                <Stop offset="100%" stopColor={isDark ? '#075985' : '#7DD3FC'} stopOpacity="0.95" />
               </LinearGradient>
               <LinearGradient id="parkGrad" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0%" stopColor="#DCFCE7" stopOpacity="0.8" />
-                <Stop offset="100%" stopColor="#BBF7D0" stopOpacity="0.9" />
+                <Stop offset="0%" stopColor={isDark ? '#14532D' : '#DCFCE7'} stopOpacity="0.8" />
+                <Stop offset="100%" stopColor={isDark ? '#166534' : '#BBF7D0'} stopOpacity="0.9" />
               </LinearGradient>
             </Defs>
 
             {/* City Ground */}
-            <Rect x="0" y="0" width="100" height="100" fill="#F1F5F9" />
+            <Rect x="0" y="0" width="100" height="100" fill={isDark ? '#0F172A' : '#F1F5F9'} />
 
             {/* Green Park Zones */}
             <Path
@@ -286,8 +295,8 @@ export const NearbyMapScreen: React.FC = () => {
               d="M 68 70 Q 88 65 92 82 L 80 95 Q 65 90 68 70 Z"
               fill="url(#parkGrad)"
             />
-            <Circle cx="50" cy="50" r="14" fill="#E2E8F0" />
-            <Circle cx="50" cy="50" r="10" fill="#ECFDF5" />
+            <Circle cx="50" cy="50" r="14" fill={isDark ? '#1E293B' : '#E2E8F0'} />
+            <Circle cx="50" cy="50" r="10" fill={isDark ? '#064E3B' : '#ECFDF5'} />
 
             {/* River / Water Canal */}
             <Path
@@ -296,7 +305,7 @@ export const NearbyMapScreen: React.FC = () => {
             />
 
             {/* Road Network - Secondary Streets */}
-            <G stroke="#E2E8F0" strokeWidth="1.2">
+            <G stroke={isDark ? '#1E293B' : '#E2E8F0'} strokeWidth="1.2">
               <Line x1="0" y1="20" x2="100" y2="20" />
               <Line x1="0" y1="40" x2="100" y2="40" />
               <Line x1="0" y1="60" x2="100" y2="60" />
@@ -308,7 +317,7 @@ export const NearbyMapScreen: React.FC = () => {
             </G>
 
             {/* Major Arterial Highways (Radial from Center) */}
-            <G stroke="#CBD5E1" strokeWidth="2.8">
+            <G stroke={isDark ? '#334155' : '#CBD5E1'} strokeWidth="2.8">
               <Line x1="0" y1="50" x2="100" y2="50" />
               <Line x1="50" y1="0" x2="50" y2="100" />
               <Line x1="15" y1="15" x2="85" y2="85" />
@@ -316,7 +325,7 @@ export const NearbyMapScreen: React.FC = () => {
               <Circle cx="50" cy="50" r="30" fill="none" strokeWidth="2.2" />
             </G>
             {/* White Lane Markings */}
-            <G stroke="#FFFFFF" strokeWidth="0.8">
+            <G stroke={isDark ? '#475569' : '#FFFFFF'} strokeWidth="0.8">
               <Line x1="0" y1="50" x2="100" y2="50" />
               <Line x1="50" y1="0" x2="50" y2="100" />
               <Circle cx="50" cy="50" r="30" fill="none" strokeWidth="0.6" strokeDasharray="2, 2" />

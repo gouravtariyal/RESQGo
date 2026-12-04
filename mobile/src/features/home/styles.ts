@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, palette } from '../../theme/colors';
+import { lightColors, palette, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
-import { shadows } from '../../theme/shadows';
+import { createPlatformShadow } from '../../platform/shadow';
 import { spacing } from '../../theme/spacing';
 import { fontSizes, fontWeights, typography } from '../../theme/typography';
 
@@ -14,7 +14,7 @@ const BRAND_PRIMARY_DEEP = palette.teal700; // #0F766E
 const BASE_WIDTH = 375;
 
 /** Soft mint & clean page background gradient matching login theme. */
-export const SCREEN_GRADIENT_COLORS = ['#F0FDFA', '#F8FAFC', '#F0FDFA'] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.mintGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
@@ -24,12 +24,15 @@ export const HERO_GRADIENT_START = { x: 0, y: 0 };
 export const HERO_GRADIENT_END = { x: 1, y: 1 };
 
 /**
- * Builds responsive dashboard styles from screen width.
- * The scale is capped to keep cards readable across device sizes.
+ * Builds responsive dashboard styles from screen width and active theme colors.
  */
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.92), 1.15);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
+  const isDark = colors.background === '#0B1120';
+  const accentText = isDark ? palette.teal400 : palette.teal700;
+  const subtleBadgeBg = isDark ? 'rgba(45, 212, 191, 0.16)' : '#CCFBF1';
+  const subtleBadgeBorder = isDark ? 'rgba(45, 212, 191, 0.3)' : '#99F6E4';
 
   return StyleSheet.create({
     safeArea: {
@@ -48,16 +51,18 @@ export const createStyles = (width: number) => {
 
     // Shared card shell used across dashboard sections.
     card: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius['2xl'],
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
+      borderColor: colors.borderStrong,
       padding: spacing.lg,
-      shadowColor: '#0F766E',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.06,
-      shadowRadius: 10,
-      elevation: 2,
+      ...createPlatformShadow({
+        color: '#0F766E',
+        offsetY: 4,
+        opacity: 0.06,
+        radius: 10,
+        elevation: 2,
+      }),
     },
     section: {
       marginTop: spacing.xl,
@@ -73,15 +78,15 @@ export const createStyles = (width: number) => {
       fontSize: Math.round(fontSizes.xl * scale),
       lineHeight: Math.round(fontSizes.xl * scale * 1.2),
       fontWeight: fontWeights.bold,
-      color: '#0F172A',
+      color: colors.textPrimary,
       letterSpacing: -0.2,
     },
     viewMapBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#CCFBF1',
+      backgroundColor: subtleBadgeBg,
       borderWidth: 1,
-      borderColor: '#99F6E4',
+      borderColor: subtleBadgeBorder,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
       borderRadius: radius.full,
@@ -90,7 +95,7 @@ export const createStyles = (width: number) => {
     viewMapBadgeText: {
       fontSize: fontSizes.xs,
       fontWeight: fontWeights.bold,
-      color: '#0F766E',
+      color: accentText,
     },
 
     // Header area.
@@ -106,7 +111,7 @@ export const createStyles = (width: number) => {
     },
     greeting: {
       ...typography.label,
-      color: palette.teal600,
+      color: colors.primary,
       fontSize: fontSizes.xs,
       fontWeight: fontWeights.semibold,
       letterSpacing: 0.8,
@@ -118,7 +123,7 @@ export const createStyles = (width: number) => {
       fontSize: Math.round(fontSizes['3xl'] * scale),
       lineHeight: Math.round(fontSizes['3xl'] * scale * 1.1),
       fontWeight: fontWeights.bold,
-      color: '#0F172A',
+      color: colors.textPrimary,
       letterSpacing: -0.5,
     },
     locationRow: {
@@ -132,7 +137,7 @@ export const createStyles = (width: number) => {
     },
     locationText: {
       ...typography.bodySmall,
-      color: '#64748B',
+      color: colors.textSecondary,
       fontWeight: fontWeights.medium,
       flexShrink: 1,
     },
@@ -140,16 +145,18 @@ export const createStyles = (width: number) => {
       width: Math.round(46 * scale),
       height: Math.round(46 * scale),
       borderRadius: radius.full,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderWidth: 1.2,
-      borderColor: '#CCFBF1',
+      borderColor: subtleBadgeBorder,
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: palette.teal600,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.08,
-      shadowRadius: 6,
-      elevation: 2,
+      ...createPlatformShadow({
+        color: palette.teal600,
+        offsetY: 2,
+        opacity: 0.08,
+        radius: 6,
+        elevation: 2,
+      }),
       position: 'relative',
     },
     notificationBadgeDot: {
@@ -161,36 +168,40 @@ export const createStyles = (width: number) => {
       borderRadius: 4,
       backgroundColor: '#EF4444',
       borderWidth: 1.5,
-      borderColor: '#FFFFFF',
+      borderColor: colors.surface,
     },
 
     // Hero card matching Login teal hero banner.
     heroCard: {
       borderRadius: radius['2xl'],
       overflow: 'hidden',
-      shadowColor: '#0F766E',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.22,
-      shadowRadius: 16,
-      elevation: 6,
+      ...createPlatformShadow({
+        color: '#0F766E',
+        offsetY: 8,
+        opacity: 0.22,
+        radius: 16,
+        elevation: 6,
+      }),
     },
 
     // Dedicated Find on Map card
     mapBannerCard: {
       marginTop: spacing.lg,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius['2xl'],
       borderWidth: 1.4,
-      borderColor: '#99F6E4',
+      borderColor: subtleBadgeBorder,
       padding: spacing.lg,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      shadowColor: '#0D9488',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 10,
-      elevation: 3,
+      ...createPlatformShadow({
+        color: '#0D9488',
+        offsetY: 4,
+        opacity: 0.08,
+        radius: 10,
+        elevation: 3,
+      }),
     },
     mapBannerContent: {
       flex: 1,
@@ -200,7 +211,7 @@ export const createStyles = (width: number) => {
       flexDirection: 'row',
       alignItems: 'center',
       alignSelf: 'flex-start',
-      backgroundColor: '#CCFBF1',
+      backgroundColor: subtleBadgeBg,
       paddingHorizontal: spacing.sm,
       paddingVertical: 3,
       borderRadius: radius.full,
@@ -210,19 +221,19 @@ export const createStyles = (width: number) => {
     mapBannerBadgeText: {
       fontSize: 10,
       fontWeight: fontWeights.bold,
-      color: '#0F766E',
+      color: accentText,
       letterSpacing: 0.5,
     },
     mapBannerTitle: {
       ...typography.h3,
       fontSize: Math.round(fontSizes.md * scale),
       fontWeight: fontWeights.bold,
-      color: '#0F172A',
+      color: colors.textPrimary,
       letterSpacing: -0.2,
     },
     mapBannerSubtitle: {
       ...typography.bodySmall,
-      color: '#64748B',
+      color: colors.textSecondary,
       fontSize: 12,
       marginTop: 2,
     },
@@ -233,9 +244,9 @@ export const createStyles = (width: number) => {
       marginTop: spacing.sm,
     },
     mapBannerPill: {
-      backgroundColor: '#F0FDFA',
+      backgroundColor: colors.brandTealBackground,
       borderWidth: 1,
-      borderColor: '#CCFBF1',
+      borderColor: subtleBadgeBorder,
       paddingHorizontal: spacing.sm,
       paddingVertical: 4,
       borderRadius: radius.md,
@@ -243,13 +254,13 @@ export const createStyles = (width: number) => {
     mapBannerPillText: {
       fontSize: 11,
       fontWeight: fontWeights.semibold,
-      color: '#0F766E',
+      color: accentText,
     },
     mapBannerArrow: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      backgroundColor: '#CCFBF1',
+      backgroundColor: subtleBadgeBg,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -333,43 +344,45 @@ export const createStyles = (width: number) => {
       padding: spacing.lg,
       borderRadius: radius['2xl'],
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
-      backgroundColor: '#FFFFFF',
-      shadowColor: '#0F766E',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.05,
-      shadowRadius: 8,
-      elevation: 2,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.surface,
+      ...createPlatformShadow({
+        color: '#0F766E',
+        offsetY: 4,
+        opacity: 0.05,
+        radius: 8,
+        elevation: 2,
+      }),
       justifyContent: 'space-between',
     },
     actionCardSOS: {
-      borderColor: '#FECACA',
+      borderColor: isDark ? 'rgba(239, 68, 68, 0.5)' : '#FECACA',
     },
     actionIconWrap: {
       width: Math.round(46 * scale),
       height: Math.round(46 * scale),
       borderRadius: Math.round(23 * scale),
-      backgroundColor: '#F0FDFA',
+      backgroundColor: colors.brandTealBackground,
       borderWidth: 1.2,
-      borderColor: '#CCFBF1',
+      borderColor: subtleBadgeBorder,
       alignItems: 'center',
       justifyContent: 'center',
     },
     actionIconWrapSOS: {
-      backgroundColor: '#FEF2F2',
-      borderColor: '#FECACA',
+      backgroundColor: isDark ? 'rgba(239, 68, 68, 0.16)' : '#FEF2F2',
+      borderColor: isDark ? 'rgba(239, 68, 68, 0.4)' : '#FECACA',
     },
     actionIconWrapFuel: {
-      backgroundColor: '#FFFBEB',
-      borderColor: '#FDE68A',
+      backgroundColor: isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB',
+      borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : '#FDE68A',
     },
     actionIconWrapEv: {
-      backgroundColor: '#ECFDF5',
-      borderColor: '#A7F3D0',
+      backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5',
+      borderColor: isDark ? 'rgba(16, 185, 129, 0.4)' : '#A7F3D0',
     },
     actionIconWrapTyre: {
-      backgroundColor: '#FFF7ED',
-      borderColor: '#FED7AA',
+      backgroundColor: isDark ? 'rgba(249, 115, 22, 0.16)' : '#FFF7ED',
+      borderColor: isDark ? 'rgba(249, 115, 22, 0.4)' : '#FED7AA',
     },
     actionIcon: {
       fontSize: Math.round(22 * scale),
@@ -379,7 +392,7 @@ export const createStyles = (width: number) => {
       fontSize: Math.round(fontSizes.sm * scale),
       lineHeight: Math.round(fontSizes.sm * scale * 1.35),
       fontWeight: fontWeights.semibold,
-      color: '#0F172A',
+      color: colors.textPrimary,
       marginTop: spacing.md,
     },
 
@@ -396,22 +409,22 @@ export const createStyles = (width: number) => {
     serviceName: {
       ...typography.h3,
       fontWeight: fontWeights.bold,
-      color: '#0F172A',
+      color: colors.textPrimary,
     },
     serviceMeta: {
       ...typography.bodySmall,
-      color: '#64748B',
+      color: colors.textSecondary,
       marginTop: spacing.xs,
     },
     serviceStatusWrap: {
       borderRadius: radius.full,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
-      backgroundColor: '#CCFBF1',
+      backgroundColor: subtleBadgeBg,
     },
     serviceStatusText: {
       ...typography.caption,
-      color: '#0F766E',
+      color: accentText,
       fontWeight: fontWeights.bold,
     },
     serviceStatsRow: {
@@ -426,7 +439,7 @@ export const createStyles = (width: number) => {
     },
     statLabel: {
       ...typography.caption,
-      color: '#64748B',
+      color: colors.textSecondary,
       fontSize: 11,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
@@ -435,13 +448,13 @@ export const createStyles = (width: number) => {
     statValue: {
       ...typography.label,
       fontWeight: fontWeights.bold,
-      color: '#0F172A',
+      color: colors.textPrimary,
     },
 
     // Recent activity.
     activityLabel: {
       ...typography.caption,
-      color: '#64748B',
+      color: colors.textSecondary,
       fontSize: 11,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
@@ -449,7 +462,7 @@ export const createStyles = (width: number) => {
     },
     activityValue: {
       ...typography.body,
-      color: '#0F172A',
+      color: colors.textPrimary,
       fontWeight: fontWeights.semibold,
       marginBottom: spacing.md,
     },
@@ -458,11 +471,11 @@ export const createStyles = (width: number) => {
       borderRadius: radius.full,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
-      backgroundColor: '#CCFBF1',
+      backgroundColor: subtleBadgeBg,
     },
     activityStatusText: {
       ...typography.caption,
-      color: '#0F766E',
+      color: accentText,
       fontWeight: fontWeights.bold,
     },
 

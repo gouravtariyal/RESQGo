@@ -11,11 +11,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { createPlatformShadow } from '../platform/shadow';
-
-import { colors } from '../theme/colors';
+import { colors as lightColors } from '../theme/colors';
 import { radius } from '../theme/radius';
 import { shadows } from '../theme/shadows';
 import { spacing } from '../theme/spacing';
+import { useAppTheme } from '../theme/ThemeContext';
 import { fontSizes, fontWeights, typography } from '../theme/typography';
 import type { BottomTabParamList } from './types';
 
@@ -62,6 +62,7 @@ const TabItem: React.FC<TabItemProps> = ({
   onLongPress,
   accessibilityLabel,
 }) => {
+  const { colors, isDark } = useAppTheme();
   const progress = useRef(new Animated.Value(focused ? 1 : 0)).current;
   const iconSet = TAB_ICONS[routeName];
 
@@ -92,7 +93,10 @@ const TabItem: React.FC<TabItemProps> = ({
   });
   const bubbleBackground = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(13, 148, 136, 0)', 'rgba(13, 148, 136, 0.16)'],
+    outputRange: [
+      isDark ? 'rgba(45, 212, 191, 0)' : 'rgba(13, 148, 136, 0)',
+      isDark ? 'rgba(45, 212, 191, 0.18)' : 'rgba(13, 148, 136, 0.16)',
+    ],
   });
 
   return (
@@ -129,7 +133,11 @@ const TabItem: React.FC<TabItemProps> = ({
           ]}>
           <Text
             numberOfLines={1}
-            style={[styles.label, focused && styles.labelActive]}>
+            style={[
+              styles.label,
+              { color: colors.textSecondary },
+              focused && { color: colors.primary },
+            ]}>
             {iconSet.label}
           </Text>
         </Animated.View>
@@ -146,12 +154,21 @@ export const FloatingTabBar: React.FC<BottomTabBarProps> = ({
   descriptors,
   navigation,
 }) => {
+  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, spacing.sm);
 
   return (
     <View pointerEvents="box-none" style={styles.wrapper}>
-      <View style={[styles.bar, { marginBottom: bottomInset }]}>
+      <View
+        style={[
+          styles.bar,
+          {
+            marginBottom: bottomInset,
+            backgroundColor: colors.tabBarBackground,
+            borderColor: colors.tabBarBorder,
+          },
+        ]}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const { options } = descriptors[route.key];
@@ -208,9 +225,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     minHeight: 66,
     borderRadius: radius.full,
-    backgroundColor: colors.surface,
+    backgroundColor: lightColors.surface,
     borderWidth: 1,
-    borderColor: 'rgba(229, 231, 235, 0.9)',
+    borderColor: lightColors.tabBarBorder,
     ...shadows.lg,
     ...createPlatformShadow({
       offsetY: 4,
@@ -235,7 +252,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bubbleActiveShadow: createPlatformShadow({
-    color: colors.primary,
+    color: lightColors.primary,
     offsetY: 4,
     opacity: 0.16,
     radius: 8,
@@ -249,10 +266,10 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontSize: fontSizes.xs,
     fontWeight: fontWeights.semibold,
-    color: colors.textSecondary,
+    color: lightColors.textSecondary,
   },
   labelActive: {
-    color: colors.primary,
+    color: lightColors.primary,
   },
 });
 

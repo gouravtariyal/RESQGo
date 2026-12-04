@@ -17,12 +17,12 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { AppStatusBar } from '../../components/common/AppStatusBar';
 import type { AppStackParamList, BottomTabParamList } from '../../navigation/types';
 import { useDoubleBackToExit } from '../../platform/backExit';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { useProfileStore } from '../profile/profileStore';
 import {
   HERO_GRADIENT_COLORS,
   HERO_GRADIENT_END,
   HERO_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -57,7 +57,8 @@ const QUICK_ACTIONS: QuickAction[] = [
 export const HomeScreen: React.FC = () => {
   const navigation = useNavigation<HomeNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { profile } = useProfileStore();
 
   const userDisplayName = useMemo(() => {
@@ -147,7 +148,7 @@ export const HomeScreen: React.FC = () => {
               style={styles.locationRow}>
               <Text style={styles.locationIcon}>📍</Text>
               <Text style={styles.locationText}>Live Map • Explore Nearby</Text>
-              <Ionicons name="chevron-forward" size={13} color="#0D9488" style={{ marginLeft: 3 }} />
+              <Ionicons name="chevron-forward" size={13} color={colors.primary} style={{ marginLeft: 3 }} />
             </Pressable>
           </View>
 
@@ -156,7 +157,7 @@ export const HomeScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Notifications"
             style={styles.notificationButton}>
-            <Ionicons name="notifications" size={21} color="#0D9488" />
+            <Ionicons name="notifications" size={21} color={colors.primary} />
             <View style={styles.notificationBadgeDot} />
           </Pressable>
         </View>
@@ -200,7 +201,7 @@ export const HomeScreen: React.FC = () => {
           style={styles.mapBannerCard}>
           <View style={styles.mapBannerContent}>
             <View style={styles.mapBannerBadge}>
-              <Ionicons name="navigate" size={11} color="#0F766E" />
+              <Ionicons name="navigate" size={11} color={colors.primary} />
               <Text style={styles.mapBannerBadgeText}>LIVE RADAR MAP</Text>
             </View>
             <Text style={styles.mapBannerTitle}>Find Nearest Petrol Pumps & Garages</Text>
@@ -232,7 +233,7 @@ export const HomeScreen: React.FC = () => {
             </View>
           </View>
           <View style={styles.mapBannerArrow}>
-            <Ionicons name="arrow-forward" size={18} color="#0D9488" />
+            <Ionicons name="arrow-forward" size={18} color={colors.primary} />
           </View>
         </Pressable>
 
@@ -292,7 +293,7 @@ export const HomeScreen: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel="View nearby garages on live map"
               style={styles.viewMapBadge}>
-              <Ionicons name="map" size={13} color="#0D9488" />
+              <Ionicons name="map" size={13} color={colors.primary} />
               <Text style={styles.viewMapBadgeText}>Live Map</Text>
             </Pressable>
           </View>
@@ -363,11 +364,15 @@ export const HomeScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.mintGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>
-      <AppStatusBar barStyle="dark-content" backgroundColor="#F0FDFA" translucent={false} />
+      <AppStatusBar
+        barStyle={colors.statusBarStyle}
+        backgroundColor={colors.statusBarBackground}
+        translucent={false}
+      />
       {/* Bottom safe area is handled by the floating Bottom Tab Navigator. */}
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <FlatList
@@ -400,7 +405,8 @@ type QuickActionCardProps = {
  */
 const SurfaceCard: React.FC<React.PropsWithChildren> = ({ children }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   return <View style={styles.card}>{children}</View>;
 };
@@ -412,7 +418,8 @@ const SurfaceCard: React.FC<React.PropsWithChildren> = ({ children }) => {
  */
 const QuickActionCard: React.FC<QuickActionCardProps> = memo(({ id, icon, title, onPress }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const isSOS = id === 'emergency-sos';
 
@@ -459,7 +466,8 @@ type StatBlockProps = {
  */
 const StatBlock: React.FC<StatBlockProps> = memo(({ label, value }) => {
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   return (
     <View style={styles.statBlock}>

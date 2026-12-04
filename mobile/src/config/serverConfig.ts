@@ -1,15 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
-import { DEFAULT_DEV_HOST, IS_ANDROID, IS_IOS } from '../platform/platformConfig';
+import { DEFAULT_DEV_HOST, IS_IOS } from '../platform/platformConfig';
 import { API_URL } from './env';
 
 const STORAGE_KEY_CUSTOM_SERVER_URL = '@resqgo_custom_server_url';
 
 /**
- * Translates local loopback hosts for the active dev runtime:
- * - Android Emulator maps host loopback to `10.0.2.2`
- * - iOS Simulator maps host loopback to `localhost`
+ * Translates the bundled emulator/simulator loopback host when switching platforms:
+ * - On iOS Simulator, `10.0.2.2` (Android Emulator alias) is mapped to `localhost`.
+ * - Explicit `localhost` on Android is preserved so physical devices using `adb reverse` work.
  */
 export const resolvePlatformDevUrl = (urlString: string): string => {
   if (!__DEV__) {
@@ -17,13 +17,6 @@ export const resolvePlatformDevUrl = (urlString: string): string => {
   }
 
   const trimmed = urlString.trim().replace(/\/+$/, '');
-
-  if (IS_ANDROID) {
-    return trimmed.replace(
-      /^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i,
-      `$1${DEFAULT_DEV_HOST}`,
-    );
-  }
 
   if (IS_IOS) {
     return trimmed.replace(
@@ -196,7 +189,14 @@ export const testServerConnection = async (
     if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
       return {
         success: false,
-        message: 'Connection timed out. Check IP & port.',
+        message: `Timed out reaching ${healthUrl}. Check that the backend is running, Wi-Fi matches, and firewall allows port 5000.`,
+      };
+    }
+
+    if (error.message === 'Network Error') {
+      return {
+        success: false,
+        message: `Cannot reach ${healthUrl}. Start backend (port 5000), check Wi-Fi/firewall, or use USB adb reverse + localhost.`,
       };
     }
 

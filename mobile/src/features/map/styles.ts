@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, palette } from '../../theme/colors';
+import { lightColors, palette, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -8,13 +8,18 @@ import { fontSizes, fontWeights } from '../../theme/typography';
 
 const BASE_WIDTH = 375;
 
-export const createStyles = (width: number, height: number) => {
+export const createStyles = (
+  width: number,
+  height: number,
+  colors: ThemeColors = lightColors,
+) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.92), 1.15);
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: '#F8FAFC',
+      backgroundColor: colors.background,
     },
     safeArea: {
       flex: 1,
@@ -40,18 +45,18 @@ export const createStyles = (width: number, height: number) => {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius.full,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
+      borderColor: colors.borderStrong,
       ...shadows.sm,
     },
     searchInput: {
       flex: 1,
       fontSize: fontSizes.xs,
-      color: '#0F172A',
+      color: colors.textPrimary,
       paddingVertical: 4,
       marginLeft: spacing.xs,
     },
@@ -62,9 +67,9 @@ export const createStyles = (width: number, height: number) => {
       width: 42,
       height: 42,
       borderRadius: 21,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
+      borderColor: colors.borderStrong,
       alignItems: 'center',
       justifyContent: 'center',
       ...shadows.sm,
@@ -82,12 +87,12 @@ export const createStyles = (width: number, height: number) => {
     filterChip: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius.full,
       paddingHorizontal: spacing.md,
       paddingVertical: 7,
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
+      borderColor: colors.borderStrong,
       gap: 6,
       ...shadows.sm,
     },
@@ -101,7 +106,7 @@ export const createStyles = (width: number, height: number) => {
     filterChipText: {
       fontSize: 12,
       fontWeight: fontWeights.semibold,
-      color: '#334155',
+      color: colors.textPrimary,
     },
     filterChipTextActive: {
       color: '#FFFFFF',
@@ -112,7 +117,7 @@ export const createStyles = (width: number, height: number) => {
       flex: 1,
       position: 'relative',
       overflow: 'hidden',
-      backgroundColor: '#F1F5F9',
+      backgroundColor: isDark ? '#0F172A' : '#F1F5F9',
     },
     svgMap: {
       position: 'absolute',
@@ -192,9 +197,9 @@ export const createStyles = (width: number, height: number) => {
       width: 44,
       height: 44,
       borderRadius: 22,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderWidth: 2,
-      borderColor: '#CBD5E1',
+      borderColor: colors.borderStrong,
       alignItems: 'center',
       justifyContent: 'center',
       shadowColor: '#0F172A',
@@ -253,11 +258,11 @@ export const createStyles = (width: number, height: number) => {
       width: 44,
       height: 44,
       borderRadius: 22,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
+      borderColor: colors.borderStrong,
       ...shadows.md,
     },
 
@@ -270,11 +275,11 @@ export const createStyles = (width: number, height: number) => {
       zIndex: 30,
     },
     placeDetailCard: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius['2xl'],
       padding: spacing.lg,
       borderWidth: 1.5,
-      borderColor: '#CCFBF1',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.3)' : '#CCFBF1',
       shadowColor: '#0F766E',
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.16,
@@ -290,9 +295,9 @@ export const createStyles = (width: number, height: number) => {
       width: 48,
       height: 48,
       borderRadius: 24,
-      backgroundColor: '#F0FDFA',
+      backgroundColor: colors.brandTealBackground,
       borderWidth: 1.2,
-      borderColor: '#CCFBF1',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.3)' : '#CCFBF1',
       alignItems: 'center',
       justifyContent: 'center',
       marginRight: spacing.sm,
@@ -308,15 +313,15 @@ export const createStyles = (width: number, height: number) => {
       marginBottom: 3,
     },
     placeCardCategoryBadge: {
-      backgroundColor: '#F0FDFA',
+      backgroundColor: colors.brandTealBackground,
       paddingHorizontal: 8,
       paddingVertical: 2,
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: '#CCFBF1',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.3)' : '#CCFBF1',
     },
     placeCardCategoryText: {
-      color: palette.teal700,
+      color: colors.primary,
       fontSize: 10,
       fontWeight: fontWeights.bold,
       textTransform: 'uppercase',
@@ -336,24 +341,24 @@ export const createStyles = (width: number, height: number) => {
     placeCardStatusText: {
       fontSize: 10,
       fontWeight: fontWeights.semibold,
-      color: '#059669',
+      color: '#10B981',
     },
     placeCardName: {
       fontSize: fontSizes.md,
       fontWeight: fontWeights.bold,
-      color: '#0F172A',
+      color: colors.textPrimary,
       letterSpacing: -0.2,
     },
     placeCardAddress: {
       fontSize: fontSizes.xs,
-      color: '#64748B',
+      color: colors.textSecondary,
       marginTop: 2,
     },
     closeCardButton: {
       width: 28,
       height: 28,
       borderRadius: 14,
-      backgroundColor: '#F1F5F9',
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -362,7 +367,7 @@ export const createStyles = (width: number, height: number) => {
     metricsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#F8FAFC',
+      backgroundColor: colors.inputBackground,
       borderRadius: radius.lg,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
@@ -376,13 +381,13 @@ export const createStyles = (width: number, height: number) => {
     },
     metricText: {
       fontSize: fontSizes.xs,
-      color: '#334155',
+      color: colors.textPrimary,
       fontWeight: fontWeights.semibold,
     },
     metricDivider: {
       width: 1,
       height: 14,
-      backgroundColor: '#CBD5E1',
+      backgroundColor: colors.borderStrong,
     },
 
     // Fuel prices row
@@ -395,23 +400,23 @@ export const createStyles = (width: number, height: number) => {
     fuelPriceChip: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#FFFBEB',
+      backgroundColor: isDark ? 'rgba(245, 158, 11, 0.16)' : '#FFFBEB',
       borderRadius: radius.md,
       paddingHorizontal: 8,
       paddingVertical: 4,
       borderWidth: 1,
-      borderColor: '#FDE68A',
+      borderColor: isDark ? 'rgba(245, 158, 11, 0.35)' : '#FDE68A',
       gap: 4,
     },
     fuelPriceType: {
       fontSize: 10,
       fontWeight: fontWeights.bold,
-      color: '#92400E',
+      color: isDark ? '#FBBF24' : '#92400E',
     },
     fuelPriceRate: {
       fontSize: 11,
       fontWeight: fontWeights.bold,
-      color: '#78350F',
+      color: isDark ? '#FDE68A' : '#78350F',
     },
 
     // Services Chips
@@ -422,16 +427,16 @@ export const createStyles = (width: number, height: number) => {
       marginTop: spacing.sm,
     },
     serviceTag: {
-      backgroundColor: '#F0FDFA',
+      backgroundColor: colors.brandTealBackground,
       borderRadius: radius.md,
       paddingHorizontal: 8,
       paddingVertical: 3,
       borderWidth: 1,
-      borderColor: '#CCFBF1',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.3)' : '#CCFBF1',
     },
     serviceTagText: {
       fontSize: 10,
-      color: palette.teal800,
+      color: colors.primary,
       fontWeight: fontWeights.medium,
     },
 
@@ -467,15 +472,15 @@ export const createStyles = (width: number, height: number) => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius.xl,
       paddingVertical: 12,
       borderWidth: 1.5,
-      borderColor: palette.teal600,
+      borderColor: colors.primary,
       gap: spacing.xs,
     },
     callButtonText: {
-      color: palette.teal600,
+      color: colors.primary,
       fontSize: fontSizes.xs,
       fontWeight: fontWeights.bold,
     },
@@ -483,7 +488,7 @@ export const createStyles = (width: number, height: number) => {
     // --- List View Mode Styles ---
     listModeContainer: {
       flex: 1,
-      backgroundColor: '#F8FAFC',
+      backgroundColor: colors.background,
       paddingTop: 110,
     },
     listModeContent: {
@@ -500,16 +505,16 @@ export const createStyles = (width: number, height: number) => {
     listHeaderText: {
       fontSize: fontSizes.xs,
       fontWeight: fontWeights.semibold,
-      color: '#64748B',
+      color: colors.textSecondary,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     listItemCard: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.surface,
       borderRadius: radius['2xl'],
       padding: spacing.lg,
       borderWidth: 1.2,
-      borderColor: '#E2E8F0',
+      borderColor: colors.borderStrong,
       shadowColor: '#0F766E',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.05,

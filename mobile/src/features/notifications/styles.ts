@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { lightColors, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
@@ -8,16 +8,17 @@ import { fontSizes, fontWeights, typography } from '../../theme/typography';
 
 const BASE_WIDTH = 375;
 
-export const SCREEN_GRADIENT_COLORS = [colors.background, '#EEF2FF', colors.background] as const;
+export const SCREEN_GRADIENT_COLORS = lightColors.screenGradient;
 export const SCREEN_GRADIENT_START = { x: 0, y: 0 };
 export const SCREEN_GRADIENT_END = { x: 1, y: 1 };
 
-export const createStyles = (width: number) => {
+export const createStyles = (width: number, colors: ThemeColors = lightColors) => {
   const scale = Math.min(Math.max(width / BASE_WIDTH, 0.9), 1.12);
   const horizontalPadding = Math.max(spacing.lg, Math.round(width * 0.06));
+  const isDark = colors.background === '#0B1120';
 
   return StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: colors.background },
+    safeArea: { flex: 1, backgroundColor: 'transparent' },
     gradient: { flex: 1 },
     listContent: {
       paddingHorizontal: horizontalPadding,
@@ -58,14 +59,14 @@ export const createStyles = (width: number) => {
     filterChip: {
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
     },
     filterChipSelected: {
       borderColor: colors.primary,
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipSelectedBackground,
     },
     filterChipText: { ...typography.label, color: colors.textSecondary },
     filterChipTextSelected: {
@@ -84,14 +85,14 @@ export const createStyles = (width: number) => {
       ...shadows.sm,
     },
     cardUnread: {
-      borderColor: '#BFDBFE',
-      backgroundColor: '#F8FBFF',
+      borderColor: isDark ? 'rgba(45, 212, 191, 0.45)' : '#BFDBFE',
+      backgroundColor: isDark ? '#162032' : '#F8FBFF',
     },
     iconWrap: {
       width: Math.round(44 * scale),
       height: Math.round(44 * scale),
       borderRadius: Math.round(22 * scale),
-      backgroundColor: '#EFF6FF',
+      backgroundColor: colors.chipBackground,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -114,8 +115,8 @@ export const createStyles = (width: number) => {
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
     },
-    badgeUnread: { backgroundColor: '#DBEAFE' },
-    badgeRead: { backgroundColor: colors.background },
+    badgeUnread: { backgroundColor: colors.chipSelectedBackground },
+    badgeRead: { backgroundColor: colors.chipBackground },
     badgeText: {
       ...typography.caption,
       fontWeight: fontWeights.semibold,

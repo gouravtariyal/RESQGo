@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
+import { useAppTheme } from '../../theme/ThemeContext';
 import type { EmergencyContact } from './data';
 import { createStyles } from './styles';
 
@@ -19,7 +20,8 @@ type ContactCardProps = {
 export const ContactCard: React.FC<ContactCardProps> = memo(
   ({ contact, onCall, onEdit, onDelete }) => {
     const { width } = useWindowDimensions();
-    const styles = useMemo(() => createStyles(width), [width]);
+    const { colors } = useAppTheme();
+    const styles = useMemo(() => createStyles(width, colors), [colors, width]);
     const initial = contact.name.trim().charAt(0).toUpperCase() || '?';
 
     return (

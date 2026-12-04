@@ -15,12 +15,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AppStackParamList, BottomTabParamList } from '../../navigation/types';
+import { useAppTheme } from '../../theme/ThemeContext';
 import { VehicleCard } from './VehicleCard';
 import {
   CTA_GRADIENT_COLORS,
   CTA_GRADIENT_END,
   CTA_GRADIENT_START,
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
@@ -41,7 +41,8 @@ type VehiclesNavigationProp = CompositeNavigationProp<
 export const VehiclesScreen: React.FC = () => {
   const navigation = useNavigation<VehiclesNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
   const { vehicles, deleteVehicle } = useVehicles();
   const [expandedVehicleId, setExpandedVehicleId] = useState<string | null>(null);
 
@@ -122,7 +123,7 @@ export const VehiclesScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

@@ -8,14 +8,11 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '../../components/common/BackButton';
-import type { AppStackParamList } from '../../navigation/types';
-import { colors } from '../../theme/colors';
+import { useAppTheme } from '../../theme/ThemeContext';
 import {
   DUMMY_NOTIFICATIONS,
   NOTIFICATION_FILTERS,
@@ -24,16 +21,10 @@ import {
 } from './data';
 import { NotificationCard } from './NotificationCard';
 import {
-  SCREEN_GRADIENT_COLORS,
   SCREEN_GRADIENT_END,
   SCREEN_GRADIENT_START,
   createStyles,
 } from './styles';
-
-type NotificationsNavigationProp = NativeStackNavigationProp<
-  AppStackParamList,
-  'Notifications'
->;
 
 /**
  * NotificationsScreen
@@ -41,9 +32,9 @@ type NotificationsNavigationProp = NativeStackNavigationProp<
  * Premium notifications inbox with category filters and dummy pull-to-refresh.
  */
 export const NotificationsScreen: React.FC = () => {
-  const navigation = useNavigation<NotificationsNavigationProp>();
   const { width } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(width), [width]);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(width, colors), [colors, width]);
 
   const [items, setItems] = useState<NotificationItem[]>(DUMMY_NOTIFICATIONS);
   const [filter, setFilter] = useState<NotificationCategory>('All');
@@ -124,7 +115,7 @@ export const NotificationsScreen: React.FC = () => {
         </ScrollView>
       </View>
     ),
-    [filter, navigation, styles],
+    [filter, styles],
   );
 
   const listEmpty = useMemo(
@@ -141,7 +132,7 @@ export const NotificationsScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={[...SCREEN_GRADIENT_COLORS]}
+      colors={[...colors.screenGradient]}
       start={SCREEN_GRADIENT_START}
       end={SCREEN_GRADIENT_END}
       style={styles.gradient}>

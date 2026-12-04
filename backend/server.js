@@ -14,17 +14,17 @@ const HOST = '0.0.0.0';
 
 const startServer = async () => {
   try {
-    const isDbConnected = await connectDB();
-
-    if (!isDbConnected) {
-      console.warn('⚠️  Server starting without active MongoDB connection.');
-      console.warn('    Database operations will fail until valid MONGODB_URI is provided.\n');
-    }
-
     app.listen(PORT, HOST, () => {
       console.log(`🚀 RESQGo Backend running on http://${HOST}:${PORT}`);
       console.log(`📡 Health check available at http://${HOST}:${PORT}/health`);
     });
+
+    const isDbConnected = await connectDB();
+
+    if (!isDbConnected) {
+      console.warn('⚠️  Server running without active MongoDB connection.');
+      console.warn('    Database operations will fail until valid MONGODB_URI is provided.\n');
+    }
   } catch (error) {
     console.error('❌ Failed to start server:');
     console.error(error.message);
