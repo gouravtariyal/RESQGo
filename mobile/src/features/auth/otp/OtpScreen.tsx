@@ -186,7 +186,7 @@ export const OtpScreen: React.FC = () => {
       setIsResending(false);
     }
   }, [hasCountdownCompleted, isResending, route.params.phoneNumber]);
-
+  {/* <textbox>this is for testing</textbox> */ }
   /**
    * After Firebase OTP succeeds, enter the authenticated app (Home).
    */
