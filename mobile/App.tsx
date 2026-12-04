@@ -16,6 +16,8 @@ type ErrorBoundaryState = {
   message: string;
 };
 
+//hey gaurav this data is bein merger in dev_0.1
+
 /**
  * Prevents a white/blank screen when a render error occurs.
  */
